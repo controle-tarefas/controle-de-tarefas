@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#2c2c2e">
 <title>Controle de Tarefas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234a8af0'/%3E%3Cstop offset='1' stop-color='%231a4fb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url%28%23g%29'/%3E%3Crect x='14' y='10' width='36' height='46' rx='6' fill='%23fff'/%3E%3Cpath d='M21 33l7 7 15-16' fill='none' stroke='%2343a047' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<!-- Versão 2.0 -->
+<!-- Versão 2.1 -->
 <style>
 :root {
   --bg:#1e1e1e; --bg2:#252525; --bg3:#2b2b2b;
@@ -247,7 +248,9 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .settings-tab { background:none; border:none; color:var(--text-dim); padding:6px 14px; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
 .settings-tab:hover { color:var(--text); }
 .settings-tab.active { color:var(--text); }
-.setting-row { display:flex; align-items:center; gap:10px; padding:var(--d-cfg-pad); border-bottom:1px solid var(--border); }
+.setting-row { display:flex; align-items:center; gap:16px; padding:var(--d-cfg-pad); border-bottom:1px solid var(--border); transition:background-color 0.15s ease; }
+.setting-row:hover { background:rgba(128,128,128,0.06); }
+.settings-body { max-width:860px; }
 .setting-row:last-child { border-bottom:none; }
 .setting-label { font-size:13px; color:var(--text); }
 .setting-desc { font-size:11px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
@@ -292,10 +295,53 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .fx-out { animation:fxOut 0.22s ease-in forwards; pointer-events:none; }
 .fx-done .task-checkbox { animation:cbPop 0.28s ease-out; }
 /* Vendo a lista de outra pessoa (só leitura) */
-:root.viewing-other #grid,:root.viewing-other .main-title-row,:root.viewing-other .add-section-btn { display:none !important; }
+/* 2.1: lista da outra pessoa ao lado da sua, com o tema dela */
+:root.viewing-other .container { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:16px; max-width:none; align-items:start; }
+:root.viewing-other #panelWrap { grid-column:1 / -1; grid-row:1; }
+:root.viewing-other .main-title-row { grid-column:1; grid-row:2; }
+:root.viewing-other #grid { grid-column:1; grid-row:3; grid-template-columns:repeat(var(--pane-cols,1),1fr); }
+:root.viewing-other .add-section-btn { grid-column:1; grid-row:4; align-self:start; }
+:root.viewing-other #otherView { grid-column:2; grid-row:2 / 5; position:sticky; top:12px; }
+@media (max-width:900px) { :root.viewing-other .container { display:block; } :root.viewing-other #otherView { position:static; margin-top:16px; } }
+.tscope { --bg:#1e1e1e; --bg2:#252525; --bg3:#2b2b2b; --border:#3a3a3a; --text:#e8e8e8; --text-dim:#999; --accent:#4caf50; --topbar:#2c2c2e; --field:var(--bg); --topbar-text:#fff; --topbar-btn:rgba(255,255,255,0.15); --topbar-btn-hover:rgba(255,255,255,0.3); --topbar-btn-on:rgba(255,255,255,0.35); --topbar-line:rgba(255,255,255,0.5); color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0 10px 10px; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,0.18); max-height:calc(100vh - 70px); overflow-y:auto; }
+.tscope.purple { --bg:#17111f; --bg2:#1f1630; --bg3:#271c3b; --border:#3b2c55; --text:#eee8fa; --text-dim:#a99bc6; --accent:#a78bfa; --topbar:#6d28d9; }
+.tscope.gray { --bg:#aeb3ba; --bg2:#d7dade; --bg3:#c9cdd3; --border:#9ea4ad; --text:#1d2127; --text-dim:#4f5661; --accent:#2e7d32; --topbar:#4b5563; --field:#e6e8eb; }
+.tscope.ocean { --bg:#0b1a25; --bg2:#102536; --bg3:#163044; --border:#21425a; --text:#e5f2f9; --text-dim:#8cb2c7; --accent:#4fc3f7; --topbar:#0f5b80; }
+.tscope.forest { --bg:#0e1912; --bg2:#14231a; --bg3:#1a2d21; --border:#2a4434; --text:#e6f2e9; --text-dim:#92b39c; --accent:#66bb6a; --topbar:#25622f; }
+.tscope.night { --bg:#0a0f1f; --bg2:#101832; --bg3:#16203e; --border:#263159; --text:#e7eaf7; --text-dim:#959fc4; --accent:#8c9eff; --topbar:#25318a; }
+.tscope.light { --bg:#f0f0f0; --bg2:#fff; --bg3:#f7f7f7; --border:#d0d0d0; --text:#1a1a1a; --text-dim:#666; --accent:#2e7d32; --topbar:#ffffff; --topbar-text:#1f2328; --topbar-btn:rgba(0,0,0,0.06); --topbar-btn-hover:rgba(0,0,0,0.12); --topbar-btn-on:rgba(0,0,0,0.14); --topbar-line:rgba(0,0,0,0.25); }
+#otherView .tscope .section { background:var(--bg2); }
+#otherView .tscope.purple .section { background:rgba(31,22,48,0.9); }
+#otherView .tscope.ocean .section { background:rgba(16,37,54,0.9); }
+#otherView .tscope.forest .section { background:rgba(20,35,26,0.9); }
+#otherView .tscope.night .section { background:rgba(16,24,50,0.9); }
+.tscope .other-banner { position:sticky; top:0; z-index:2; margin:0 -10px 0; padding:9px 12px; background:var(--topbar); color:var(--topbar-text); }
+.tscope.purple .other-banner { background:linear-gradient(90deg,#5b21b6,#7c3aed 55%,#a21caf); }
+.tscope.ocean .other-banner { background:linear-gradient(90deg,#0b4a6b,#0f6b91 60%,#138bb0); }
+.tscope.forest .other-banner { background:linear-gradient(90deg,#1b4d24,#26672f 60%,#3a7d3a); }
+.tscope.night .other-banner { background:linear-gradient(90deg,#1a2370,#26338f 60%,#3a3fa8); }
+.tscope.light .other-banner { box-shadow:0 1px 0 #d8d8d8; }
+.tscope .other-banner .ob-title { font-size:15px; }
+.tscope .other-banner .ob-sub { color:var(--topbar-text); opacity:0.75; }
+.tscope .other-banner .setting-btn { background:var(--topbar-btn); color:var(--topbar-text); border-color:transparent; }
+.tscope .other-banner .setting-btn:hover { background:var(--topbar-btn-hover); }
+.ob-btns { display:flex; gap:6px; }
+.ob-rules { font-size:11px; color:var(--text-dim); padding:8px 2px; }
+.other-grid { grid-template-columns:repeat(var(--pane-cols,1),1fr); }
+.other-grid .task.can-take { cursor:grab; }
+.other-grid .task-list.drop-refused { outline:1px dashed #e57373; outline-offset:-3px; }
+.task.in-transit { border-style:dashed !important; opacity:0.75; }
+.origin-tag, .transit-tag { flex-shrink:0; font-size:10px; line-height:1; padding:3px 6px; border-radius:9px; border:1px solid var(--border); color:var(--text-dim); white-space:nowrap; max-width:170px; overflow:hidden; text-overflow:ellipsis; cursor:default; }
+.origin-tag { background:rgba(128,128,128,0.10); }
+.transit-tag { border-style:dashed; }
+#othersBtn.attn { position:relative; }
+#othersBtn.attn::after { content:''; position:absolute; top:3px; right:3px; width:6px; height:6px; border-radius:50%; background:#ffb74d; }
+.setting-text { background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:5px 8px; font-size:12px; width:200px; }
+.setting-text:focus { outline:none; border-color:var(--accent); }
+.step-num { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--bg3); border:1px solid var(--border); font-size:10px; font-weight:700; margin-right:8px; vertical-align:1px; }
+.step-num.done { background:var(--accent); border-color:var(--accent); color:#fff; }
 .other-banner { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 16px 4px; }
 .other-banner .ob-title { font-size:20px; font-weight:700; }
-.other-banner .ob-badge { font-size:10px; font-weight:700; letter-spacing:0.6px; color:var(--topbar-text); background:var(--topbar); box-shadow:0 0 0 1px var(--border); border-radius:10px; padding:2px 8px; }
 .other-banner .ob-sub { font-size:12px; color:var(--text-dim); margin-right:auto; }
 .other-banner .ob-sub.err { color:#ff8a8a; }
 .other-grid .task { cursor:default; }
@@ -308,12 +354,21 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .context-menu .menu-empty { font-size:12px; color:var(--text-dim); padding:6px 12px 8px; }
 .context-menu .menu-strong { font-weight:600; }
 .context-menu .menu-current { color:var(--accent); }
+.undo-list { max-height:min(60vh,420px); overflow-y:auto; }
+.context-menu .undo-item { display:flex; align-items:baseline; gap:10px; padding:7px 12px; }
+.undo-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.undo-time { font-size:11px; color:var(--text-dim); flex-shrink:0; }
+.context-menu .undo-item.undo-hit { background:rgba(128,128,128,0.12); }
+.context-menu .undo-item.undo-hit .undo-label { text-decoration:line-through; text-decoration-color:var(--text-dim); }
+.undo-foot { font-size:11px; color:var(--text-dim); padding:7px 12px 8px; border-top:1px solid var(--border); line-height:1.4; }
 /* Atalhos do teclado (lista recolhível) */
 .shortcuts { border-bottom:1px solid var(--border); }
 .shortcuts-head { display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; padding:9px 0; cursor:pointer; color:var(--text); text-align:left; }
 .shortcuts-head .chev { display:inline-flex; color:var(--text-dim); transition:transform 0.2s ease; }
 .shortcuts.open .shortcuts-head .chev { transform:rotate(90deg); }
 .shortcuts-hint { margin-left:auto; font-size:11px; color:var(--text-dim); }
+.collapsible-body { display:none; padding:0 0 4px 19px; }
+.collapsible.open .collapsible-body { display:block; }
 .shortcuts-list { display:none; padding:2px 0 10px 19px; }
 .shortcuts.open .shortcuts-list { display:grid; grid-template-columns:auto 1fr; gap:7px 16px; align-items:center; }
 .shortcut { display:contents; }
@@ -364,11 +419,6 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 .cl-item.open .cl-list { display:block; }
 :root.no-anim .cl-head .chev { transition:none; }
 /* 2.0: comentário da tarefa */
-.task-btn.note-btn { position:relative; }
-.task-btn.note-btn.has-note { color:#7fb8f5; }
-.task-btn.note-btn.has-note::after { content:''; position:absolute; top:2px; right:2px; width:5px; height:5px; border-radius:50%; background:#1e88e5; }
-.task-btn.note-btn.active { color:var(--accent); border-color:var(--accent); }
-.task-btn.note-btn.active::after { display:none; }
 .task-note-preview { margin:3px 0 0 21px; font-size:calc(var(--font-size) - 1.5px); color:var(--text-dim); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; padding:1px 4px; border-left:2px solid #1e88e5; }
 .task-note-preview:hover { color:var(--text); }
 .task-note-wrap { margin:5px 0 0 21px; position:relative; }
@@ -390,7 +440,8 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 .draft-label { font-size:11px; color:var(--text-dim); user-select:none; }
 .draft-clear { font-size:11px; background:none; border:none; color:var(--text-dim); cursor:pointer; padding:0 2px; text-decoration:underline; }
 .draft-clear:hover { color:#ff6b6b; }
-.meta-action-btn { margin-left:auto; font-size:11px; border-radius:4px; padding:2px 7px; border:1px solid var(--border); background:var(--field); color:var(--text-dim); cursor:pointer; transition:color 0.15s ease, border-color 0.15s ease; }
+.meta-action-btn { font-size:11px; border-radius:4px; padding:2px 7px; border:1px solid var(--border); background:var(--field); color:var(--text-dim); cursor:pointer; transition:color 0.15s ease, border-color 0.15s ease; }
+.meta-action-btn:first-of-type { margin-left:auto; }
 .meta-action-btn:hover { color:var(--accent); border-color:var(--accent); }
 /* 2.0: aviso com "Desfazer" */
 .save-indicator.interactive { pointer-events:auto; }
@@ -419,9 +470,9 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
   <button class="topbar-btn export-btn" onclick="exportJSON(false)" title="Exportar / Backup">⬇</button>
   <button class="topbar-btn import-btn" onclick="document.getElementById('importInput').click()" title="Importar dados">⬆</button>
   <input type="file" id="importInput" accept=".json" style="display:none" onchange="importJSON(event)">
-  <span class="title">Controle de Tarefas<span class="ver">2.0</span></span>
-  <button class="topbar-btn" onclick="undo()" title="Desfazer (Ctrl+Z)">↩</button>
-  <button class="topbar-btn" id="othersBtn" onclick="othersBtnClick(event)" title="Ver lista de outra pessoa">
+  <span class="title">Controle de Tarefas<span class="ver">2.1</span></span>
+  <button class="topbar-btn" id="undoBtn" onclick="undoBtnClick(event)" title="Desfazer (Ctrl+Z) · lista das últimas ações">↩</button>
+  <button class="topbar-btn" id="othersBtn" onclick="othersBtnClick(event)" title="Listas compartilhadas">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.6c2.7.2 4.8 2.2 4.8 5"/></svg>
   </button>
   <button class="topbar-btn" id="focusBtn" onclick="toggleFocus()" title="Modo foco">
@@ -440,9 +491,9 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 <div id="backupWarningWrap"></div>
 
 <script>
-const APP_VERSION='2.0';
-const SHARING_ENABLED=false; // compartilhamento de listas: chega na 2.1
-const APP_URL='https://nicolas-moreli.github.io/controle-de-tarefas/';
+const APP_VERSION='2.1';
+const SHARING_ENABLED=true; // compartilhamento de listas (2.1)
+const APP_URL='https://controle-tarefas.github.io/controle-de-tarefas/';
 const DEFAULT_TITLE='LISTA DE CONTROLE DE TAREFAS';
 const COLORS=['#4caf50','#e53935','#fb8c00','#1e88e5','#8e24aa','#00acc1','#fdd835','#6d4c41','#ec407a','#757575'];
 const PRIO_ORDER={alta:0,media:1,baixa:2,'':3};
@@ -470,8 +521,7 @@ let fx={};
 const progMem={};
 // 2.0: o Windows com animações desligadas pede "movimento reduzido" ao Chrome.
 // Agora quem decide é a configuração "Animações" (padrão: ligadas).
-const systemReducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function animOff(){return cfg&&(cfg.animations==='off'||(cfg.animations==='system'&&systemReducedMotion));}
+function animOff(){return !!cfg&&cfg.animations==='off';}
 function animateOut(el,fn){
   if(!el){fn();return;}
   if(el.classList.contains('fx-out'))return; // evita clique duplo
@@ -502,8 +552,6 @@ function findTask(id){for(const s of data.sections){const t=s.tasks.find(x=>x.id
 
 // 2.0: detalhes escolhidos antes de criar a tarefa (ficam só na memória, por seção)
 const drafts={};
-let noteBtnPressing=null; // botão de comentário sendo clicado (o clique decide abrir/fechar)
-document.addEventListener('mouseup',()=>setTimeout(()=>{noteBtnPressing=null;},0));
 let draftOpenSection=null;
 function getDraft(id){return drafts[id]||(drafts[id]={date:'',priority:'',repeat:'',repeatUntil:''});}
 function draftHasValues(d){return !!(d.date||d.priority||d.repeat);}
@@ -523,7 +571,7 @@ function insertTaskByPriority(section,task){
   section.tasks.splice(i,0,task);
 }
 function createTasks(section,texts,originEl){
-  snap();
+  snap(texts.length>1?texts.length+' tarefas criadas':'Tarefa criada: '+q(texts[0]));
   const d=getDraft(section.id);
   const ids=[];
   texts.forEach(txt=>{
@@ -531,7 +579,6 @@ function createTasks(section,texts,originEl){
     task.date=d.date;task.priority=d.priority;task.repeat=d.repeat;
     task.repeatUntil=d.repeat==='data'?d.repeatUntil:'';
     task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';
-    if(cfg.openDetailsOnCreate)task.metaOpen=true;
     insertTaskByPriority(section,task);
     ids.push(task.id);
   });
@@ -543,10 +590,10 @@ function createTasks(section,texts,originEl){
 }
 function duplicateTask(taskId,originEl){
   const f=findTask(taskId);if(!f)return;
-  snap();
+  snap('Tarefa duplicada: '+q(f.task.text));
   const src=f.task;
   const copy=JSON.parse(JSON.stringify(src));
-  copy.id=uid();copy.done=false;copy.hidden=false;copy.metaOpen=false;copy.noteOpen=false;
+  copy.id=uid();copy.done=false;copy.hidden=false;copy.metaOpen=false;copy.noteOpen=false;delete copy.origin;
   copy.subtasks=copy.subtasks.map(s=>({...s,id:uid(),done:false}));
   copy.lastReset=copy.repeat&&copy.repeat!=='data'?periodKeyFor(copy.repeat):'';
   const i=f.section.tasks.indexOf(src);
@@ -573,9 +620,10 @@ function defaultCfg(){return{
   theme:'dark',cols:2,fontSize:13,density:'comfortable',hideColorBar:false,
   focus:false,noteFull:false,
   autoSortDone:false,confirmDelete:false,showProgressDefault:true,
-  autoCompleteFromSubs:false,openDetailsOnCreate:false,
+  autoCompleteFromSubs:false,
   autoBackupEdits:40,warnAfterDays:5,
-  animations:'on'
+  animations:'on',
+  ownerName:'',shareReceive:true,shareAllowTake:false
 };}
 
 // Dates
@@ -610,12 +658,36 @@ function applyRepeatResets(){
 
 // Storage
 function load(){try{const r=localStorage.getItem('controleTarefasData');if(r){data=JSON.parse(r);return;}}catch(e){}data=defaultData();loadedFromDefaults=true;}
-function loadCfg(){
-  try{const r=localStorage.getItem('controleTarefasCfg');if(r)cfg={...defaultCfg(),...JSON.parse(r)};}catch(e){}
-  if(!cfg)cfg=defaultCfg();
-  delete cfg.compact;delete cfg.readMode;delete cfg.backupBeforeClear; // opções antigas (removidas na 2.0)
+function normalizeCfg(c){
+  c={...defaultCfg(),...(c&&typeof c==='object'?c:{})};
+  delete c.compact;delete c.readMode;delete c.backupBeforeClear;delete c.openDetailsOnCreate; // opções que saíram
+  if(c.animations!=='off')c.animations='on'; // a opção "Seguir o Windows" saiu na 2.1
+  return c;
 }
-function saveCfg(){try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}applyTheme();}
+function loadCfg(){
+  let r=null;
+  try{const x=localStorage.getItem('controleTarefasCfg');if(x)r=JSON.parse(x);}catch(e){}
+  cfg=normalizeCfg(r);
+  if(!cfg.ownerId){cfg.ownerId=uid()+uid();try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}} // identificação interna desta lista
+}
+function saveCfg(){try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}applyTheme();try{scheduleFileWrite();}catch(e){}}
+// 2.1: o arquivo (salvamento e backup) leva as tarefas e também as configurações
+function fileContent(){return JSON.stringify({...data,settings:cfg,mail},null,2);}
+// Recebe o conteúdo de um arquivo: separa as configurações (se houver) das tarefas
+function adoptFileContent(p,withMail){
+  const {settings,mail:m,...rest}=p;
+  data=rest;
+  // a correspondência só vem do arquivo de salvamento (um backup antigo poderia reenviar pedidos)
+  if(withMail&&m&&typeof m==='object'){mail=cleanMail(m);try{localStorage.setItem('controleTarefasMail',JSON.stringify(mail));}catch(e){}}
+  if(settings&&typeof settings==='object'){
+    cfg=normalizeCfg(settings);
+    try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}
+    applyTheme();
+    if(activePanel==='settings')renderPanel();
+    return true;
+  }
+  return false;
+}
 function save(){
   loadedFromDefaults=false;
   try{localStorage.setItem('controleTarefasData',JSON.stringify(data));flashSaved();}catch(e){}
@@ -644,9 +716,9 @@ function flashSaved(){
 function flashMessage(msg){showIndicator(msg,1600);}
 // "Tarefa excluída · Desfazer": só desfaz se nada mais foi alterado depois
 function flashUndo(msg){
-  const expected=undoStack.length;
+  const expected=undoStack[undoStack.length-1]; // a ação deste aviso
   showIndicator(msg,5000,{label:'Desfazer',fn:()=>{
-    if(undoStack.length!==expected){flashMessage('Houve outra alteração depois. Use Ctrl+Z.');return;}
+    if(!expected||undoStack[undoStack.length-1]!==expected){flashMessage('Houve outra alteração depois. Use Ctrl+Z.');return;}
     undo();
   }});
 }
@@ -665,19 +737,68 @@ function applyTheme(){
   let s=document.getElementById('dynamic-style');
   if(!s){s=document.createElement('style');s.id='dynamic-style';document.head.appendChild(s);}
   s.textContent=cfg.hideColorBar?'.section-bar-wrap{display:none!important}':'';
+  // barra de título da janela do aplicativo acompanha o tema
+  const tc=getComputedStyle(root).getPropertyValue('--topbar').trim();
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m&&tc&&m.content!==tc)m.content=tc;
 }
 
 // Undo
 const undoStack=[];
-function snap(){try{undoStack.push(JSON.stringify(data));if(undoStack.length>30)undoStack.shift();}catch(e){}}
-function undo(){
-  if(viewing){flashMessage('Volte para a sua lista para desfazer');return;}
+// Cada item guarda a lista como estava ANTES da ação, o nome da ação e a hora (só nesta sessão, até 30)
+function q(t){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>42?t.slice(0,40)+'…':t;}
+function snap(label){try{undoStack.push({d:JSON.stringify(data),label:label||'Alteração',at:Date.now()});if(undoStack.length>30)undoStack.shift();}catch(e){}}
+// Volta a lista para antes do item "idx" da pilha (desfaz ele e todos os que vieram depois)
+function undoTo(idx){
   if(!undoStack.length){flashMessage('Nada para desfazer');return;}
+  if(idx==null)idx=undoStack.length-1;
+  if(idx<0||idx>=undoStack.length)return;
   try{
-    data=JSON.parse(undoStack.pop());
+    const n=undoStack.length-idx;
+    const item=undoStack[idx];
+    data=JSON.parse(item.d);
+    undoStack.length=idx;
     // desfazer mexe no conteúdo, não reabre caixas de comentário
-    data.sections.forEach(s=>s.tasks.forEach(t=>{t.noteOpen=false;}));
-    fx.flip=true;fx.flipSections=true;save();render();flashMessage('Ação desfeita');}catch(e){}
+    data.sections.forEach(s=>s.tasks.forEach(t=>{delete t.noteOpen;}));
+    fx.flip=true;fx.flipSections=true;save();render();
+    flashMessage(n>1?n+' ações desfeitas':'Desfeito: '+item.label);
+  }catch(e){}
+}
+function undo(){undoTo(null);}
+function timeAgo(t){
+  const m=Math.floor((Date.now()-t)/60000);
+  if(m<1)return 'agora';
+  if(m<60)return 'há '+m+' min';
+  const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+// Botão ↩ da barra: lista das últimas ações
+function undoBtnClick(ev){
+  if(ev)ev.stopPropagation();
+  if(document.querySelector('.context-menu.undo-menu')){closeMenus();return;} // segundo clique fecha
+  closeMenus();
+  const btn=document.getElementById('undoBtn');
+  const r=btn.getBoundingClientRect();
+  const W=300;
+  const menu=mkEl('div',{class:'context-menu undo-menu',style:'left:'+Math.max(8,Math.min(r.left,window.innerWidth-W-8))+'px;top:'+(r.bottom+6)+'px;width:'+W+'px'});
+  menu.appendChild(mkEl('div',{class:'menu-title'},[t$('Desfazer até...')]));
+  if(!undoStack.length){menu.appendChild(mkEl('div',{class:'menu-empty'},[t$('Nenhuma ação desde que o aplicativo foi aberto')]));}
+  else{
+    const list=mkEl('div',{class:'undo-list'});
+    const items=[];
+    for(let i=undoStack.length-1;i>=0;i--){
+      const it=undoStack[i];
+      const b=mkEl('button',{class:'undo-item'},[mkEl('span',{class:'undo-label'},[t$(it.label)]),mkEl('span',{class:'undo-time'},[t$(timeAgo(it.at))])]);
+      b.title=it.label;
+      const k=items.length;
+      b.addEventListener('mouseenter',()=>items.forEach((x,j)=>x.classList.toggle('undo-hit',j<=k)));
+      b.addEventListener('click',e=>{e.stopPropagation();closeMenus();undoTo(i);});
+      items.push(b);list.appendChild(b);
+    }
+    list.addEventListener('mouseleave',()=>items.forEach(x=>x.classList.remove('undo-hit')));
+    menu.appendChild(list);
+    menu.appendChild(mkEl('div',{class:'undo-foot'},[t$('Escolher uma ação desfaz ela e as que vieram depois. Ctrl+Z desfaz uma por vez.')]));
+  }
+  document.body.appendChild(menu);
 }
 function isTypingField(a){
   if(!a||a===document.body)return false;
@@ -698,7 +819,7 @@ document.addEventListener('keydown',e=>{
     if(document.querySelector('.context-menu')){closeMenus();return;}
     if(typing)return;
     if(activePanel==='settings'){openPanel('settings');return;}  // fecha
-    if(viewing){stopViewing();return;}             // volta para a sua lista
+    if(viewing){stopViewing();return;}             // fecha a lista ao lado
     return;
   }
   if(mod&&k==='z'){
@@ -706,7 +827,6 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();undo();return;
   }
   if(mod&&k==='f'){
-    if(viewing)return;                             // vendo outra lista: o Localizar do Chrome continua
     e.preventDefault();
     if(typing)document.activeElement.blur();       // salva o que estava sendo editado antes
     toggleFocus();return;
@@ -715,7 +835,17 @@ document.addEventListener('keydown',e=>{
 });
 // Histórico de versões (a mais nova primeiro). Cada lançamento ganha uma entrada aqui.
 const CHANGELOG=[
-  {v:'2.0',when:'dezembro de 2026',title:'A grande atualização',items:[
+  {v:'2.1',when:'dezembro de 2026',title:'Listas compartilhadas',kicker:'Nova versão',items:[
+    'Compartilhamento: a lista de outra pessoa abre ao lado da sua, cada uma com o próprio tema',
+    'Arraste tarefas entre as listas, com as etiquetas "Enviada por" e "Veio da lista de" e permissões para receber e retirar',
+    'Desfazer com lista: o botão ↩ mostra as últimas ações e volta para antes da escolhida',
+    'O arquivo de salvamento e o backup guardam também as configurações',
+    'A barra da janela do aplicativo acompanha o tema',
+    'Comentários: o botão fica no "...", clicar fora salva e o ✕ apaga, com opção de desfazer',
+    'Configurações mais enxutas: Aparência em dois grupos, Backup recolhido e animações em liga/desliga',
+    'Endereço novo do aplicativo, sem nome pessoal'
+  ]},
+  {v:'2.0',when:'dezembro de 2026',title:'A grande atualização',kicker:'Lançamento oficial',items:[
     'Vira aplicativo: instala pelo Chrome, com ícone e janela próprios, e recebe as atualizações sozinho',
     'Salvamento automático num arquivo da sua pasta, sem precisar baixar backups',
     'Animações: tarefas deslizam ao mudar de lugar, a tarefa nova pula para o lugar dela, seções trocam de posição deslizando',
@@ -736,7 +866,7 @@ const CHANGELOG=[
     'Backup e importação em .json, temas claro e escuro'
   ]}
 ];
-let changelogOpen=false,changelogVersion=CHANGELOG[0].v;
+let changelogOpen=false,changelogVersion=null;
 const SHORTCUTS=[['Ctrl + F','Ativa ou desativa o modo foco'],['Ctrl + ,','Abre ou fecha as configurações'],['Esc','Fecha configurações e menus e cancela a edição em andamento'],['Ctrl + Z','Desfaz a última ação']];
 let shortcutsOpen=false;
 
@@ -857,8 +987,9 @@ function switchSettingsTab(tab){
 window.addEventListener('resize',()=>{const p=document.querySelector('#panelWrap .settings-panel');if(p)placeTabIndicator(p,null);});
 function buildSettingsBody(tab){
   const body=mkEl('div',{class:'settings-body'});
+  let tgt=body; // onde as linhas entram (o corpo ou um grupo recolhível)
 
-  function row(left,right){body.appendChild(mkEl('div',{class:'setting-row'},right?[left,right]:[left]));}
+  function row(left,right){tgt.appendChild(mkEl('div',{class:'setting-row'},right?[left,right]:[left]));}
   function leftOf(label,desc,descId){
     const left=mkEl('div',{class:'setting-left'},[mkEl('div',{class:'setting-label'},[t$(label)])]);
     if(desc!=null){const d=mkEl('div',{class:'setting-desc'},[t$(desc)]);if(descId)d.id=descId;left.appendChild(d);}
@@ -883,17 +1014,34 @@ function buildSettingsBody(tab){
     row(leftOf(label,desc),b);
   }
   function addInfo(label,desc,descId){row(leftOf(label,desc,descId));}
-  function addGroup(title){body.appendChild(mkEl('div',{class:'setting-group-title'},[t$(title)]));}
+  // Grupo recolhível (mesmo visual da lista de atalhos)
+  function addCollapsible(title,hint,build){
+    const box=mkEl('div',{class:'shortcuts collapsible'});
+    const head=mkEl('button',{class:'shortcuts-head'});
+    head.innerHTML='<span class="chev"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span>';
+    head.appendChild(mkEl('span',{class:'setting-label'},[t$(title)]));
+    if(hint)head.appendChild(mkEl('span',{class:'shortcuts-hint'},[t$(hint)]));
+    const inner=mkEl('div',{class:'collapsible-body'});
+    head.addEventListener('click',()=>{
+      const open=!box.classList.contains('open');box.classList.toggle('open',open);
+      if(open&&!animOff()){inner.classList.remove('fx-in');void inner.offsetWidth;inner.classList.add('fx-in');}
+    });
+    box.append(head,inner);tgt.appendChild(box);
+    const prev=tgt;tgt=inner;build();tgt=prev;
+  }
+  function addGroup(title){tgt.appendChild(mkEl('div',{class:'setting-group-title'},[t$(title)]));}
 
   if(tab==='aparencia'){
-    addSelect('Tema','Cores e fundo do aplicativo.',[['dark','Escuro'],['gray','Cinza'],['light','Branco'],['purple','Roxo'],['ocean','Oceano'],['forest','Floresta'],['night','Noite']],cfg.theme,v=>{cfg.theme=v;saveCfg();render();});
+    addGroup('Tema e layout');
+    addSelect('Tema',null,[['dark','Escuro'],['gray','Cinza'],['light','Branco'],['purple','Roxo'],['ocean','Oceano'],['forest','Floresta'],['night','Noite']],cfg.theme,v=>{cfg.theme=v;saveCfg();render();});
     addSelect('Colunas','Quantidade de seções exibidas lado a lado.',[['1','1 coluna'],['2','2 colunas'],['3','3 colunas']],cfg.cols,v=>{cfg.cols=parseInt(v,10);saveCfg();render();});
     addSelect('Tamanho do texto',null,[['12','Pequeno'],['13','Normal'],['14','Grande'],['18','Extra grande']],cfg.fontSize,v=>{cfg.fontSize=parseInt(v,10);saveCfg();render();});
     addSelect('Espaçamento','Deixa a lista mais espaçada ou mais compacta, sem ocultar nenhum item.',[['comfortable','Confortável'],['compact','Compacto'],['ultra','Mínimo']],cfg.density,v=>{cfg.density=v;saveCfg();render();});
+    addToggle('Animações','Movimento suave das tarefas, seções e painéis.',cfg.animations!=='off',v=>{cfg.animations=v?'on':'off';saveCfg();});
+    addGroup('Seções e tarefas');
     addToggle('Faixa colorida das seções','Exibe a faixa de cor no topo de cada seção.',!cfg.hideColorBar,v=>{cfg.hideColorBar=!v;saveCfg();render();});
-    addSelect('Comentários fechados','Como o comentário aparece no cartão da tarefa.',[['line','Somente a primeira linha'],['full','Texto completo']],cfg.noteFull?'full':'line',v=>{cfg.noteFull=(v==='full');saveCfg();render();});
     addToggle('Progresso das seções','Exibe o total de concluídas (ex.: 3/8) e a barra de progresso ao lado do título.',cfg.showProgressDefault,v=>{cfg.showProgressDefault=v;saveCfg();render();});
-    addSelect('Animações',systemReducedMotion?'As animações do Windows estão desativadas. Na opção "Seguir o Windows", o aplicativo também fica sem animações.':'Movimentos ao criar, mover, concluir e excluir tarefas e ao navegar pelos painéis.',[['on','Ativadas'],['off','Desativadas'],['system','Seguir o Windows']],cfg.animations,v=>{cfg.animations=v;saveCfg();});
+    addSelect('Exibição dos comentários','Como o comentário aparece no cartão da tarefa.',[['line','Resumida (primeira linha)'],['full','Completa']],cfg.noteFull?'full':'line',v=>{cfg.noteFull=(v==='full');saveCfg();render();});
   }
   else if(tab==='modos'){
     addToggle('Modo foco','Exibe apenas o que está pendente: oculta as tarefas concluídas, as tarefas ocultas e os controles das seções. Os botões das tarefas aparecem ao passar o mouse. Também pode ser ativado com Ctrl+F ou pelo botão de alvo na barra superior.',!!cfg.focus,v=>{setFocus(v);});
@@ -901,7 +1049,6 @@ function buildSettingsBody(tab){
   else if(tab==='comportamento'){
     addToggle('Mover concluídas para o final','Ao concluir uma tarefa, ela vai para o fim da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
     addToggle('Concluir tarefa pelas subtarefas','Quando todas as subtarefas são concluídas, a tarefa também é. Se alguma for desmarcada, a tarefa volta a ficar pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
-    addToggle('Abrir detalhes na nova tarefa','A tarefa criada já aparece com a linha de data, prioridade e repetição aberta.',cfg.openDetailsOnCreate,v=>{cfg.openDetailsOnCreate=v;saveCfg();});
     addToggle('Confirmar exclusão de tarefas','Pede confirmação antes de excluir. Mesmo desativado, é possível desfazer pelo aviso no canto da tela.',cfg.confirmDelete,v=>{cfg.confirmDelete=v;saveCfg();});
     // Atalhos do teclado: fechado mostra uma linha; aberto mostra a lista
     const sc=mkEl('div',{class:'shortcuts'+(shortcutsOpen?' open':'')});
@@ -938,10 +1085,11 @@ function buildSettingsBody(tab){
       addBtn('Usar arquivo de salvamento existente','Retoma um arquivo de salvamento ou backup: as tarefas dele são carregadas e ele passa a ser atualizado automaticamente. Útil após limpar o Chrome ou trocar de computador.','Abrir arquivo...',openExistingFile);
       if(fileHandle)addBtn('Desconectar salvamento','Interrompe o salvamento automático. O arquivo é mantido na pasta.','Desconectar',disconnectFile,true);
     }
-    addGroup('Backup');
-    addBtn('Baixar backup','Salva uma cópia da lista atual (.json) na pasta Downloads.','⬇ Baixar',()=>exportJSON(false));
-    addSelect('Backup automático','Baixa uma cópia da lista na pasta Downloads a cada número de alterações escolhido. Fica pausado enquanto o salvamento automático estiver ativo.',[[0,'Desativado'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
-    addSelect('Lembrete de backup','Exibe um aviso no canto da tela após esse período sem backup. Não aparece enquanto o salvamento automático estiver ativo.',[[1,'Após 1 dia'],[3,'Após 3 dias'],[5,'Após 5 dias'],[7,'Após 1 semana'],[14,'Após 2 semanas'],[0,'Desativado']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
+    addCollapsible('Backup','cópias da lista em Downloads',()=>{
+      addBtn('Baixar backup','Salva uma cópia da lista atual (.json) na pasta Downloads.','⬇ Baixar',()=>exportJSON(false));
+      addSelect('Backup automático','Baixa uma cópia da lista na pasta Downloads a cada número de alterações escolhido. Fica pausado enquanto o salvamento automático estiver ativo.',[[0,'Desativado'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
+      addSelect('Lembrete de backup','Exibe um aviso no canto da tela após esse período sem backup. Não aparece enquanto o salvamento automático estiver ativo.',[[1,'Após 1 dia'],[3,'Após 3 dias'],[5,'Após 5 dias'],[7,'Após 1 semana'],[14,'Após 2 semanas'],[0,'Desativado']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
+    });
   }
   else if(tab==='dados'){
     try{const bytes=new Blob([localStorage.getItem('controleTarefasData')||'']).size;addInfo('Armazenamento no Chrome',(bytes/1024).toFixed(1)+' KB utilizados · versão '+APP_VERSION);}catch(e){}
@@ -960,20 +1108,53 @@ function buildSettingsBody(tab){
   }
 
   else if(tab==='outras'){
-    addGroup('Ver a lista de outra pessoa');
-    addInfo('Como funciona','A pessoa deixa o arquivo de salvamento dela (o .json) numa pasta compartilhada, como uma pasta do OneDrive, e você escolhe esse arquivo aqui. A lista dela abre só para leitura e se atualiza sozinha enquanto você olha. Ela não vê a sua, a não ser que faça o mesmo.');
-    if(!fsSupported){
-      addInfo('Indisponível','Use o Google Chrome ou o Edge.');
-    } else {
-      if(!others.length)addInfo('Nenhuma lista adicionada','Depois de adicionar, use o botão de pessoas na barra do topo, ao lado da seta de desfazer.');
-      others.forEach(o=>{
-        const vb=mkEl('button',{class:'setting-btn'},[t$(viewing&&viewing.id===o.id?'Vendo agora':'Ver')]);
-        vb.addEventListener('click',()=>{viewOther(o.id);if(activePanel==='settings')openPanel('settings');});
-        const rb=mkEl('button',{class:'setting-btn danger'},[t$('Remover')]);
-        rb.addEventListener('click',()=>removeOther(o.id));
-        row(leftOf(o.name,'Arquivo: '+(o.handle&&o.handle.name||'?')),mkEl('div',{class:'btn-pair'},[vb,rb]));
-      });
-      addBtn('Adicionar uma lista','Escolha o arquivo .json da outra pessoa. O arquivo não é alterado: ele só é lido.','Escolher arquivo...',addOther);
+    if(!fsSupported){addInfo('Indisponível','O compartilhamento usa arquivos do computador e só funciona no Google Chrome ou no Edge.');}
+    else{
+    addGroup('Você');
+    {
+      const inp=mkEl('input',{type:'text',class:'setting-text',maxlength:'40',placeholder:'Ex.: Maria'});
+      inp.value=cfg.ownerName||'';
+      const commit=()=>{const v=inp.value.trim().slice(0,40);if(v!==(cfg.ownerName||'')){cfg.ownerName=v;saveCfg();}};
+      inp.addEventListener('change',commit);inp.addEventListener('blur',commit);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});
+      row(leftOf('Seu nome','Aparece para as outras pessoas: na sua lista e nas tarefas que você enviar ("Enviada por...").'),inp);
+    }
+    addGroup('Permissões');
+    addToggle('Receber tarefas de outras pessoas','Quem tem a sua lista aberta pode arrastar tarefas para ela.',cfg.shareReceive!==false,v=>{cfg.shareReceive=v;saveCfg();});
+    addToggle('Permitir que retirem tarefas da sua lista','Quem tem a sua lista aberta pode trazer tarefas dela para a própria lista. Mesmo desligado, quem enviou uma tarefa para você pode trazê-la de volta.',!!cfg.shareAllowTake,v=>{cfg.shareAllowTake=v;saveCfg();});
+    addCollapsible('Compartilhar minha lista','passo a passo',()=>{
+      const okFile=fileActive(), okName=!!String(cfg.ownerName||'').trim();
+      const step=(n,title,desc,done,btn)=>{
+        const left=mkEl('div',{class:'setting-left'},[mkEl('div',{class:'setting-label'},[mkEl('span',{class:'step-num'+(done?' done':'')},[t$(done?'✓':String(n))]),t$(title)]),mkEl('div',{class:'setting-desc'},[t$(desc)])]);
+        row(left,btn||null);
+      };
+      let b1=null;
+      if(!okName){b1=mkEl('button',{class:'setting-btn'},[t$('Preencher')]);b1.addEventListener('click',()=>{const i=document.querySelector('.settings-body .setting-text');if(i)i.focus();});}
+      step(1,'Escreva o seu nome','Fica no campo "Seu nome", logo acima.',okName,b1);
+      let b2=null;
+      if(!okFile){b2=mkEl('button',{class:'setting-btn'},[t$('Criar arquivo...')]);b2.addEventListener('click',chooseSaveFile);}
+      step(2,'Salve a lista numa pasta compartilhada','Crie o arquivo de salvamento numa pasta do OneDrive (ou outra pasta na nuvem) e compartilhe essa pasta com a pessoa.'+(okFile?' Seu arquivo: '+(fileHandle&&fileHandle.name||'conectado')+'.':''),okFile,b2);
+      step(3,'A pessoa adiciona o seu arquivo','No aplicativo dela: Configurações > Compartilhamento > Adicionar uma lista, escolhendo o seu arquivo. Para ver a lista dela, faça o mesmo com o arquivo dela.',false,null);
+    });
+    addGroup('Listas de outras pessoas');
+    if(!others.length)addInfo('Nenhuma lista adicionada','Depois de adicionar, abra pelo botão de pessoas na barra do topo. A lista aparece ao lado da sua, e dá para arrastar tarefas entre as duas.');
+    others.forEach(o=>{
+      const st=otherState[o.id];
+      const cur=viewing&&viewing.id===o.id;
+      const vb=mkEl('button',{class:'setting-btn'},[t$(cur?'Aberta':'Abrir')]);
+      if(cur)vb.disabled=true;
+      vb.addEventListener('click',()=>{viewOther(o.id);if(activePanel==='settings')openPanel('settings');});
+      const rb=mkEl('button',{class:'setting-btn danger'},[t$('Remover')]);
+      rb.addEventListener('click',()=>removeOther(o.id));
+      const pend=o.ownerId?mail.outbox.filter(op=>op.to===o.ownerId).length:0;
+      let info='Arquivo: '+(o.handle&&o.handle.name||'?');
+      if(st&&st.needPerm)info+=' · precisa de permissão para ler';
+      else if(st&&st.error)info+=' · erro ao ler';
+      else if(st&&st.data&&!st.settings.ownerId)info+=' · versão antiga: só leitura';
+      if(pend)info+=' · '+(pend===1?'1 tarefa a caminho':pend+' tarefas a caminho');
+      row(leftOf('Lista de '+otherName(o),info),mkEl('div',{class:'btn-pair'},[vb,rb]));
+    });
+    addBtn('Adicionar uma lista','Escolha o arquivo de salvamento (.json) da outra pessoa. O aplicativo só lê esse arquivo: nunca grava nele.','Escolher arquivo...',addOther);
     }
   }
   else if(tab==='atalho'){
@@ -1029,6 +1210,7 @@ function buildSettingsBody(tab){
     });
     clHead.addEventListener('click',()=>{
       changelogOpen=!changelogOpen;cl.classList.toggle('open',changelogOpen);
+      if(changelogOpen){changelogVersion=null;clBody.querySelectorAll('.cl-item.open').forEach(o=>o.classList.remove('open'));}
       if(changelogOpen&&!animOff()){clBody.classList.remove('fx-in');void clBody.offsetWidth;clBody.classList.add('fx-in');}
     });
     cl.append(clHead,clBody);body.appendChild(cl);
@@ -1038,7 +1220,7 @@ function buildSettingsBody(tab){
       try{await navigator.clipboard.writeText(APP_URL);copyBtn.textContent='Copiado';setTimeout(()=>{copyBtn.textContent='Copiar endereço';},1600);}
       catch(e){prompt('Copie o endereço (Ctrl+C):',APP_URL);}
     });
-    const shareLeft=leftOf('Endereço do aplicativo','Qualquer pessoa pode instalar o aplicativo por este endereço. Cada instalação começa com uma lista própria e vazia; as tarefas não são compartilhadas automaticamente.');
+    const shareLeft=leftOf('Endereço do aplicativo','Qualquer pessoa pode instalar o aplicativo por este endereço. Cada instalação começa com uma lista própria e vazia. Para ver a lista de outra pessoa, use a aba Compartilhamento.');
     shareLeft.appendChild(mkEl('div',{class:'url-chip'},[t$(APP_URL)]));
     row(shareLeft,copyBtn);
   }
@@ -1059,6 +1241,7 @@ function render(){
   document.getElementById('mainTitle').textContent=data.title||DEFAULT_TITLE;
   getDisplayOrder().forEach(s=>grid.appendChild(renderSection(s)));
   renderPanel();renderBackupWarning();
+  if(viewing&&!dragState.taskId)renderView();
   fx={};
   if(prevPos)playTaskFlip(prevPos,fromRect);
   if(secFlip)playSectionFlip(secFlip.pos,secFlip.lead);
@@ -1154,7 +1337,7 @@ function renderSection(section){
 
   const colBtn=svgBtn('s-ctrl collapse-btn',collapsed?'Expandir':'Recolher',collapsed?ICO.chevR:ICO.chevD,()=>{section.collapsed=!collapsed;if(collapsed)fx.expand=section.id;save();render();});
   const sortBtn=svgBtn('s-ctrl sort','Ordenar: pendentes → prioridade → concluídas',ICO.sort,()=>{
-    snap();section.tasks.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(PRIO_ORDER[a.priority]??3)-(PRIO_ORDER[b.priority]??3);});fx.flip=true;save();render();
+    snap('Seção ordenada: '+q(section.title));section.tasks.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(PRIO_ORDER[a.priority]??3)-(PRIO_ORDER[b.priority]??3);});fx.flip=true;save();render();
   });
   const pinBtn=mkEl('button',{class:'s-ctrl pin-btn'+(section.pinned?' pinned':''),title:section.pinned?'Desfixar':'Fixar no topo'},[t$('📌')]);
   pinBtn.addEventListener('click',e=>{e.stopPropagation();fx.flipSections=section.id;togglePin(section);});
@@ -1162,7 +1345,7 @@ function renderSection(section){
   colorDot.addEventListener('click',e=>openColorMenu(e,section));
   const titleSpan=mkEl('div',{class:'section-title',contenteditable:'true'});
   titleSpan.textContent=section.title;
-  titleSpan.addEventListener('blur',()=>{const v=titleSpan.textContent.trim()||'Sem título';if(v!==section.title){snap();section.title=v;save();}});
+  titleSpan.addEventListener('blur',()=>{const v=titleSpan.textContent.trim()||'Sem título';if(v!==section.title){snap('Título da seção editado: '+q(section.title));section.title=v;save();}});
   titleSpan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();titleSpan.blur();}else if(e.key==='Escape'){e.preventDefault();titleSpan.textContent=section.title;titleSpan.blur();}});
   titleSpan.addEventListener('contextmenu',e=>{e.preventDefault();openSectionMenu(e,section);});
 
@@ -1183,14 +1366,14 @@ function renderSection(section){
     e.stopPropagation();
     if(confirm('Excluir esta seção e todas as tarefas?')){
       const id=section.id;
-      animateOut(sEl,()=>{snap();data.sections=data.sections.filter(s=>s.id!==id);fx.flipSections=true;save();render();flashUndo('Seção excluída');});
+      animateOut(sEl,()=>{snap('Seção excluída: '+q(section.title));data.sections=data.sections.filter(s=>s.id!==id);fx.flipSections=true;save();render();flashUndo('Seção excluída');});
     }
   });
 
   const titleRow=mkEl('div',{class:'section-title-row'},[mc,colBtn,sortBtn,pinBtn,colorDot,titleSpan,prog,delBtn].filter(Boolean));
   const desc=mkEl('div',{class:'section-desc',contenteditable:'true'});
   desc.textContent=section.desc||'';
-  desc.addEventListener('blur',()=>{const v=desc.textContent.trim();if(v!==(section.desc||'')){snap();section.desc=v;save();}});
+  desc.addEventListener('blur',()=>{const v=desc.textContent.trim();if(v!==(section.desc||'')){snap('Descrição da seção editada: '+q(section.title));section.desc=v;save();}});
   desc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();desc.blur();}else if(e.key==='Escape'){e.preventDefault();desc.textContent=section.desc||'';desc.blur();}});
   const header=mkEl('div',{class:'section-header'},[titleRow,desc]);
   sEl.appendChild(header);
@@ -1227,14 +1410,14 @@ function renderSection(section){
     if(open){
       const showAll=mkEl('button',{class:'hl-btn',title:'Volta todas para a lista'},[t$('Mostrar todas')]);
       showAll.addEventListener('click',()=>{
-        snap();const ids=new Set();
+        snap('Ocultas mostradas: '+q(section.title));const ids=new Set();
         section.tasks.forEach(t=>{if(t.hidden){t.hidden=false;ids.add(t.id);}});
         section.showHidden=false;fx.flip=true;fx.tasksIn=ids;save();render();
       });
       const clearBtn=mkEl('button',{class:'hl-btn danger',title:'Exclui as tarefas ocultas desta seção'},[t$('Limpar ocultas')]);
       clearBtn.addEventListener('click',()=>{
         if(!confirm('Excluir '+(n===1?'a tarefa oculta':'as '+n+' tarefas ocultas')+' desta seção?'))return;
-        snap();section.tasks=section.tasks.filter(t=>!t.hidden);section.showHidden=false;fx.flip=true;save();render();
+        snap('Ocultas excluídas: '+q(section.title));section.tasks=section.tasks.filter(t=>!t.hidden);section.showHidden=false;fx.flip=true;save();render();
         flashUndo(n===1?'Tarefa oculta excluída':n+' tarefas ocultas excluídas');
       });
       const hl=mkEl('div',{class:'hidden-list'+(fx.hiddenList===section.id?' fx-in':'')},[
@@ -1348,13 +1531,13 @@ function renderTask(task,section){
       const id=task.id;
       animateOut(taskEl,()=>{
         const f=findTask(id);if(!f)return;
-        snap();f.task.done=true;
+        snap('Tarefa concluída: '+q(f.task.text));f.task.done=true;
         if(cfg.autoSortDone){f.section.tasks=f.section.tasks.filter(t=>t.id!==id);f.section.tasks.push(f.task);}
         fx.flip=true;save();render();flashUndo('Tarefa concluída');
       });
       return;
     }
-    snap();task.done=cb.checked;
+    snap((cb.checked?'Tarefa concluída: ':'Tarefa reaberta: ')+q(task.text));task.done=cb.checked;
     if(task.done)fx.done=task.id;
     fx.flip=true;
     if(cfg.autoSortDone&&task.done){const s=data.sections.find(s=>s.tasks.some(t=>t.id===task.id));if(s){s.tasks=s.tasks.filter(t=>t.id!==task.id);s.tasks.push(task);}}
@@ -1364,7 +1547,7 @@ function renderTask(task,section){
 
   const textSpan=mkEl('div',{class:'task-text'+(task.done&&task.strike?' done':''),contenteditable:'true'});
   textSpan.textContent=task.text;
-  textSpan.addEventListener('blur',()=>{const v=textSpan.textContent.trim()||'(sem texto)';if(v!==task.text){snap();task.text=v;save();}});
+  textSpan.addEventListener('blur',()=>{const v=textSpan.textContent.trim()||'(sem texto)';if(v!==task.text){snap('Tarefa editada: '+q(task.text));task.text=v;save();}});
   textSpan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();textSpan.blur();}else if(e.key==='Escape'){e.preventDefault();textSpan.textContent=task.text;textSpan.blur();}});
 
   const overdue=isTaskOverdue(task);
@@ -1383,51 +1566,53 @@ function renderTask(task,section){
 
   const expandBtn=mkEl('button',{class:'task-btn expand-btn'+(task.open?' active':''),title:'Subtarefas'},[t$(task.open?'−':'+')]);
   expandBtn.addEventListener('click',()=>{task.open=!task.open;if(task.open)fx.sub=task.id;save();render();});
-  // 2.0: comentário da tarefa
-  const noteBtn=mkEl('button',{class:'task-btn note-btn'+(task.note?' has-note':'')+(task.noteOpen?' active':''),title:task.note?'Ver comentário':'Adicionar comentário'});
-  noteBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H6l-3 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>';
+  // 2.1: de onde a tarefa veio (outra lista) e se ainda está a caminho
+  const ol=originLabel(task);
+  const originTag=ol?mkEl('span',{class:'origin-tag',title:ol.title},[t$(ol.text)]):null;
+  const inTransit=SHARING_ENABLED&&mail.outbox.some(op=>op.type==='take'&&op.newId===task.id);
+  const transitTag=inTransit?mkEl('span',{class:'transit-tag',title:'Sai da outra lista quando o aplicativo da outra pessoa confirmar'},[t$('a caminho')]):null;
+  if(inTransit)taskEl.classList.add('in-transit');
+  // Comentário: abre pelo "..." ou clicando na prévia
   const openNote=()=>{
     task.noteOpen=true;fx.note=task.id;save();render();
     const id=task.id;
     requestAnimationFrame(()=>{const ta=document.querySelector('.task[data-id="'+id+'"] .task-note-input');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}});
   };
-  noteBtn.addEventListener('mousedown',()=>{noteBtnPressing=task.id;});
-  noteBtn.addEventListener('click',()=>{
-    noteBtnPressing=null;
-    if(task.noteOpen){
-      const ta=taskEl.querySelector('.task-note-input');
-      if(ta){const v=ta.value.trim();if(v!==(task.note||'')){snap();task.note=v;}}
-      task.noteOpen=false;save();render();
-    } else openNote();
-  });
   const metaBtn=mkEl('button',{class:'task-btn meta-btn'+(task.metaOpen?' active':''),title:'Detalhes'},[t$('⋯')]);
   metaBtn.addEventListener('click',()=>{task.metaOpen=!task.metaOpen;if(task.metaOpen)fx.meta=task.id;save();render();});
   const hideBtn=mkEl('button',{class:'task-del-btn',title:task.hidden?'Mostrar':'Ocultar'});
   hideBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${task.hidden?ICO.eyeOpen:ICO.eyeClosed}</svg>`;
   hideBtn.addEventListener('click',()=>{
     const id=task.id;
-    if(task.hidden){snap();task.hidden=false;if(!section.tasks.some(t=>t.hidden))section.showHidden=false;fx.task=id;save();render();return;}
-    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap();f.task.hidden=true;fx.flip=true;save();render();});
+    if(task.hidden){snap('Tarefa voltou para a lista: '+q(task.text));task.hidden=false;if(!section.tasks.some(t=>t.hidden))section.showHidden=false;fx.task=id;save();render();return;}
+    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap('Tarefa ocultada: '+q(f.task.text));f.task.hidden=true;fx.flip=true;save();render();});
   });
   const delBtn=mkEl('button',{class:'task-del-btn del-btn',title:'Excluir'},[t$('✕')]);
   delBtn.addEventListener('click',()=>{
     if(cfg.confirmDelete&&!confirm('Excluir esta tarefa?'))return;
     const id=task.id;
-    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap();f.section.tasks=f.section.tasks.filter(x=>x.id!==id);fx.flip=true;save();render();flashUndo('Tarefa excluída');});
+    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap('Tarefa excluída: '+q(f.task.text));f.section.tasks=f.section.tasks.filter(x=>x.id!==id);fx.flip=true;save();render();flashUndo('Tarefa excluída');});
   });
 
-  taskEl.appendChild(mkEl('div',{class:'task-main-row'},[cb,textSpan,dateChip,repeatIcon,dueDateAlert,alertIcon,noteBtn,expandBtn,metaBtn,hideBtn,delBtn].filter(Boolean)));
+  taskEl.appendChild(mkEl('div',{class:'task-main-row'},[cb,textSpan,originTag,transitTag,dateChip,repeatIcon,dueDateAlert,alertIcon,expandBtn,metaBtn,hideBtn,delBtn].filter(Boolean)));
 
   // Comentário: aberto = caixa de texto; fechado com texto = uma linha de prévia
   if(task.noteOpen){
     const ta=mkEl('textarea',{class:'task-note-input',placeholder:'Escreva um comentário...',rows:'2'});
     ta.value=task.note||'';
     let closing=false;
-    // Fecha o comentário: 'save' guarda o texto, 'cancel' descarta o que mudou
+    // 'save' guarda o texto, 'cancel' descarta o que mudou, 'delete' apaga o comentário
     const closeNote=(mode)=>{
       if(closing)return;closing=true;
       const v=ta.value.trim();
-      if(mode==='save'&&v!==(task.note||'')){snap();task.note=v;}
+      if(mode==='delete'){
+        const had=!!task.note;
+        if(had){snap('Comentário apagado: '+q(task.text));task.note='';}
+        task.noteOpen=false;taskEl.draggable=true;save();render();
+        if(had)flashUndo('Comentário apagado');
+        return;
+      }
+      if(mode==='save'&&v!==(task.note||'')){snap((task.note?'Comentário editado: ':'Comentário adicionado: ')+q(task.text));task.note=v;}
       task.noteOpen=false;taskEl.draggable=true;
       save();render();
     };
@@ -1435,27 +1620,15 @@ function renderTask(task,section){
     ta.addEventListener('input',grow);
     requestAnimationFrame(grow);
     ta.addEventListener('mousedown',()=>{taskEl.draggable=false;});
-    ta.addEventListener('blur',()=>{
-      if(closing)return;
-      taskEl.draggable=true;
-      const v=ta.value.trim();
-      if(v!==(task.note||'')){snap();task.note=v;save();}
-      noteBtn.classList.toggle('has-note',!!task.note);
-      if(!v&&task.noteOpen&&noteBtnPressing!==task.id){
-        // comentário vazio: fecha na hora, só tirando a caixa (sem redesenhar a tela toda)
-        task.noteOpen=false;save();
-        const wrap=ta.closest('.task-note-wrap');if(wrap)wrap.remove();
-        noteBtn.classList.remove('active','has-note');noteBtn.title='Adicionar comentário';
-      }
-    });
+    ta.addEventListener('blur',()=>{if(!closing)setTimeout(()=>closeNote('save'),0);}); // clicar fora: salva e fecha
     ta.addEventListener('keydown',e=>{
       if(e.key==='Escape'){e.preventDefault();closeNote('cancel');}
       else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeNote('save');}
     });
-    const xBtn=mkEl('button',{class:'note-close',title:'Fechar (salva)'},[t$('✕')]);
+    const xBtn=mkEl('button',{class:'note-close',title:'Apagar comentário'},[t$('✕')]);
     xBtn.addEventListener('mousedown',e=>e.preventDefault()); // não tira o foco antes do clique
-    xBtn.addEventListener('click',e=>{e.stopPropagation();closeNote('save');});
-    taskEl.appendChild(mkEl('div',{class:'task-note-wrap'+(fx.note===task.id?' fx-in':'')},[ta,xBtn,mkEl('div',{class:'task-note-hint'},[t$('✕ ou Ctrl+Enter: fecha e salva · Esc: fecha sem salvar · clicar fora: salva')])]));
+    xBtn.addEventListener('click',e=>{e.stopPropagation();closeNote('delete');});
+    taskEl.appendChild(mkEl('div',{class:'task-note-wrap'+(fx.note===task.id?' fx-in':'')},[ta,xBtn,mkEl('div',{class:'task-note-hint'},[t$('Clicar fora ou Ctrl+Enter: salva · Esc: cancela · ✕: apaga o comentário')])]));
   } else if(task.note){
     const pv=mkEl('div',{class:'task-note-preview'+(cfg.noteFull?' full':''),title:cfg.noteFull?'Clique para editar':task.note},[t$(cfg.noteFull?task.note:task.note.split('\n')[0])]);
     pv.addEventListener('click',openNote);
@@ -1464,17 +1637,20 @@ function renderTask(task,section){
 
   // Meta row
   const dateInput=mkEl('input',{type:'date',class:'task-date'+(overdue?' overdue':'')});dateInput.value=task.date||'';
-  dateInput.addEventListener('change',()=>{snap();task.date=dateInput.value;save();render();});
+  dateInput.addEventListener('change',()=>{snap('Data alterada: '+q(task.text));task.date=dateInput.value;save();render();});
   const prioSelect=mkEl('select',{class:'task-priority'});
   ['','baixa','media','alta'].forEach(p=>{const o=mkEl('option',{value:p},[t$(PRIO_LABEL[p])]);if(task.priority===p)o.selected=true;prioSelect.appendChild(o);});
   if(task.priority)prioSelect.classList.add('priority-'+task.priority);else{prioSelect.style.background='var(--field)';prioSelect.style.color='var(--text-dim)';}
-  prioSelect.addEventListener('change',()=>{snap();task.priority=prioSelect.value;save();render();});
+  prioSelect.addEventListener('change',()=>{snap('Prioridade alterada: '+q(task.text));task.priority=prioSelect.value;save();render();});
   const repeatSelect=mkEl('select',{class:'repeat-select'+(task.repeat?' active-repeat':'')});
   [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>{const o=mkEl('option',{value:v},[t$(l)]);if(task.repeat===v)o.selected=true;repeatSelect.appendChild(o);});
-  repeatSelect.addEventListener('change',()=>{snap();task.repeat=repeatSelect.value;if(task.repeat!=='data')task.repeatUntil='';task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';save();render();});
+  repeatSelect.addEventListener('change',()=>{snap('Repetição alterada: '+q(task.text));task.repeat=repeatSelect.value;if(task.repeat!=='data')task.repeatUntil='';task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';save();render();});
   const metaCh=[dateInput,prioSelect,repeatSelect];
-  if(task.repeat==='data'){const rd=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});rd.value=task.repeatUntil||'';rd.addEventListener('change',()=>{snap();task.repeatUntil=rd.value;save();render();});metaCh.push(rd);}
+  if(task.repeat==='data'){const rd=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});rd.value=task.repeatUntil||'';rd.addEventListener('change',()=>{snap('Repetição alterada: '+q(task.text));task.repeatUntil=rd.value;save();render();});metaCh.push(rd);}
   {
+    const noteMeta=mkEl('button',{class:'meta-action-btn',title:task.note?'Editar o comentário':'Adicionar um comentário'},[t$(task.note?'💬 Editar comentário':'💬 Comentário')]);
+    noteMeta.addEventListener('click',e=>{e.stopPropagation();if(!task.noteOpen)openNote();});
+    metaCh.push(noteMeta);
     const dupBtn=mkEl('button',{class:'meta-action-btn',title:'Criar uma cópia logo abaixo'},[t$('⧉ Duplicar')]);
     dupBtn.addEventListener('click',e=>{e.stopPropagation();duplicateTask(task.id,taskEl);});
     metaCh.push(dupBtn);
@@ -1490,12 +1666,12 @@ function renderTask(task,section){
     if(task.subtasks.length){
       const allDone=task.subtasks.every(s=>s.done);
       const chkAll=mkEl('button',{class:'add-subtask-btn',style:'color:'+(allDone?'var(--text-dim)':'var(--accent)')},[t$(allDone?'✓ desmarcar todas':'✓ marcar todas')]);
-      chkAll.addEventListener('click',()=>{snap();task.subtasks.forEach(s=>s.done=!allDone);save();render();});
+      chkAll.addEventListener('click',()=>{snap('Subtarefas marcadas: '+q(task.text));task.subtasks.forEach(s=>s.done=!allDone);save();render();});
       subActions.appendChild(chkAll);
     }
     const addSubBtn=mkEl('button',{class:'add-subtask-btn'},[t$('+ subtarefa')]);
     addSubBtn.addEventListener('click',()=>{
-      snap();
+      snap('Subtarefa criada: '+q(task.text));
       const s=newSub('');
       task.subtasks.push(s);
       task.open=true;
@@ -1518,7 +1694,7 @@ function renderSubtask(s,task,section,subWrap){
   const row=mkEl('div',{class:'subtask'+(fx.subNew===s.id?' fx-in':''),'data-sub-id':s.id});
   const cb=mkEl('input',{type:'checkbox'});cb.checked=s.done;
   cb.addEventListener('change',()=>{
-    snap();s.done=cb.checked;
+    snap((cb.checked?'Subtarefa concluída: ':'Subtarefa reaberta: ')+q(s.text));s.done=cb.checked;
     if(cfg.autoCompleteFromSubs&&task.subtasks.length){
       const allDone=task.subtasks.every(x=>x.done);
       if(task.done!==allDone){task.done=allDone;fx.flip=true;if(allDone)fx.done=task.id;if(cfg.autoSortDone&&allDone){const sec=data.sections.find(sec=>sec.tasks.some(t=>t.id===task.id));if(sec){sec.tasks=sec.tasks.filter(t=>t.id!==task.id);sec.tasks.push(task);}}}
@@ -1531,18 +1707,18 @@ function renderSubtask(s,task,section,subWrap){
   txt2.addEventListener('blur',()=>{
     const v=txt2.textContent.trim();
     if(!v){
-      snap();task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();
-    } else if(v!==s.text){snap();s.text=v;save();}
+      snap('Subtarefa excluída: '+q(s.text||task.text));task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();
+    } else if(v!==s.text){snap('Subtarefa editada: '+q(s.text));s.text=v;save();}
   });
   txt2.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();txt2.blur();}else if(e.key==='Escape'){e.preventDefault();txt2.textContent=s.text;txt2.blur();}});
   const del=mkEl('button',{class:'sub-del'},[t$('✕')]);
-  del.addEventListener('click',()=>{snap();task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();});
+  del.addEventListener('click',()=>{snap('Subtarefa excluída: '+q(s.text||task.text));task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();});
   row.appendChild(cb);row.appendChild(txt2);row.appendChild(del);
   return row;
 }
 
 function addSection(){
-  snap();
+  snap('Seção criada');
   const id=uid();
   data.sections.push({id,title:'Nova seção',desc:'',color:COLORS[data.sections.length%COLORS.length],tasks:[]});
   fx.section=id;
@@ -1553,15 +1729,15 @@ function addSection(){
   });
 }
 function togglePin(section){
-  snap();
+  snap((section.pinned?'Seção desafixada: ':'Seção fixada: ')+q(section.title));
   if(section.pinned){section.pinned=false;if(typeof section._pinnedFromIndex==='number'){const i=data.sections.findIndex(s=>s.id===section.id);if(i!==-1){const[r]=data.sections.splice(i,1);let ti=section._pinnedFromIndex;if(ti<0)ti=0;if(ti>data.sections.length)ti=data.sections.length;data.sections.splice(ti,0,r);}}delete section._pinnedFromIndex;}
   else{section._pinnedFromIndex=data.sections.findIndex(s=>s.id===section.id);section.pinned=true;}
   save();render();
 }
-function swapReal(a,b){if(a<0||b<0||b>=data.sections.length||a>=data.sections.length||a===b)return;snap();[data.sections[a],data.sections[b]]=[data.sections[b],data.sections[a]];save();render();}
+function swapReal(a,b){if(a<0||b<0||b>=data.sections.length||a>=data.sections.length||a===b)return;snap('Seção movida: '+q(data.sections[a].title));[data.sections[a],data.sections[b]]=[data.sections[b],data.sections[a]];save();render();}
 
 // Drag
-const dragState={taskId:null,fromSectionId:null,slotSectionId:null,slotIndex:null};
+const dragState={taskId:null,fromSectionId:null,slotSectionId:null,slotIndex:null,ext:null};
 let slotEl=null,ghostEl=null;
 function startGhost(text){removeGhost();ghostEl=document.createElement('div');ghostEl.className='drag-ghost';ghostEl.textContent=text;document.body.appendChild(ghostEl);}
 function moveGhost(x,y){if(ghostEl)ghostEl.style.transform='translate('+(x+14)+'px,'+(y+10)+'px)';}
@@ -1584,11 +1760,16 @@ function handleListDragOver(e,taskList,section){
 }
 function handleDrop(taskList,section){
   if(!dragState.taskId){clearSlot();return;}
+  if(dragState.ext){ // tarefa vinda da lista ao lado
+    const ext=dragState.ext,idx=dragState.slotIndex,secId=dragState.slotSectionId||section.id;clearSlot();
+    const o=others.find(x=>x.id===ext.otherId);if(o)takeTask(o,ext.task,secId,idx);
+    return;
+  }
   if(slotEl&&slotEl.parentNode)fx.fromRect={id:dragState.taskId,rect:slotEl.getBoundingClientRect()};
   moveTask(dragState.taskId,dragState.slotSectionId||section.id,dragState.slotIndex??section.tasks.length);clearSlot();
 }
 function moveTask(taskId,targetSectionId,targetIndex){
-  snap();let found=null;
+  {const f=findTask(taskId);snap('Tarefa movida: '+q(f?f.task.text:''));}let found=null;
   for(const s of data.sections){const i=s.tasks.findIndex(x=>x.id===taskId);if(i!==-1){found=s.tasks[i];s.tasks.splice(i,1);break;}}
   if(found){const tgt=data.sections.find(s=>s.id===targetSectionId);if(tgt){let ti=targetIndex;if(typeof ti!=='number'||ti<0||ti>tgt.tasks.length)ti=tgt.tasks.length;found.hidden=false;tgt.tasks.splice(ti,0,found);}fx.flip=true;save();render();}
   else{undoStack.pop();fx.fromRect=null;}
@@ -1604,7 +1785,7 @@ function openColorMenu(e,section){
   e.stopPropagation();closeMenus();
   const menu=mkEl('div',{class:'context-menu',style:'left:'+e.clientX+'px;top:'+e.clientY+'px'});
   const row=mkEl('div',{class:'color-row'});
-  COLORS.forEach(c=>{const sw=mkEl('div',{class:'color-swatch',style:'background:'+c});sw.addEventListener('click',ev=>{ev.stopPropagation();snap();section.color=c;closeMenus();save();render();});row.appendChild(sw);});
+  COLORS.forEach(c=>{const sw=mkEl('div',{class:'color-swatch',style:'background:'+c});sw.addEventListener('click',ev=>{ev.stopPropagation();snap('Cor da seção alterada: '+q(section.title));section.color=c;closeMenus();save();render();});row.appendChild(sw);});
   menu.appendChild(row);document.body.appendChild(menu);
 }
 function openSectionMenu(e,section){
@@ -1614,7 +1795,7 @@ function openSectionMenu(e,section){
   add('✏ Editar título',()=>{const t=document.querySelector('.section[data-id="'+section.id+'"] .section-title');closeMenus();if(t){t.focus();document.execCommand('selectAll',false,null);}});
   add('🎨 Mudar cor',ev=>openColorMenu(ev,section));
   menu.appendChild(mkEl('hr'));
-  add('🗑 Excluir seção',()=>{closeMenus();if(confirm('Excluir esta seção?')){snap();data.sections=data.sections.filter(s=>s.id!==section.id);save();render();}});
+  add('🗑 Excluir seção',()=>{closeMenus();if(confirm('Excluir esta seção?')){snap('Seção excluída: '+q(section.title));data.sections=data.sections.filter(s=>s.id!==section.id);save();render();}});
   document.body.appendChild(menu);
 }
 function openStrikeMenu(e,item){
@@ -1666,7 +1847,7 @@ async function writeFile(){
   const hadError=!!fileError;
   try{
     const w=await h.createWritable();
-    await w.write(JSON.stringify(data,null,2));
+    await w.write(fileContent());
     await w.close();
     if(h!==fileHandle)return; // desconectado durante a gravação
     lastFileSave=Date.now();fileError='';
@@ -1690,7 +1871,7 @@ async function syncAfterConnect(){
     try{
       const p=JSON.parse(await (await fileHandle.getFile()).text());
       if(p&&Array.isArray(p.sections)&&confirm('As tarefas deste navegador estão vazias, mas o arquivo de salvamento tem '+p.sections.length+' seção(ões).\n\nOK: carregar as tarefas do arquivo.\nCancelar: manter a lista atual (o arquivo será substituído por ela).')){
-        snap();data=p;save();render();flashMessage('Tarefas carregadas do arquivo');return;
+        snap('Tarefas carregadas do arquivo');adoptFileContent(p,true);save();render();flashMessage('Tarefas carregadas do arquivo');return;
       }
     }catch(e){}
   }
@@ -1722,7 +1903,7 @@ async function openExistingFile(){
   if(!confirm('Carregar as '+p.sections.length+' seção(ões) deste arquivo?\n\nAs tarefas atuais serão substituídas (Ctrl+Z desfaz).'))return;
   fileHandle=h;filePerm=perm;fileError='';lastFileSave=0;
   try{await idbSet('fileHandle',h);}catch(e){}
-  snap();data=p;save();render();
+  snap('Arquivo de salvamento carregado');adoptFileContent(p,true);save();render();
   flashMessage(perm==='granted'?'Arquivo carregado e conectado':'Arquivo carregado. Clique em Reconectar para salvar nele');
 }
 async function reconnectFile(){
@@ -1751,20 +1932,80 @@ async function initFileSync(){
   if(activePanel==='settings')renderPanel();
 }
 
-// ===== Ver a lista de outra pessoa (só leitura) =====
-let others=[];      // [{id,name,handle}] guardado no navegador
-let viewing=null;   // {id,name,data,fileTime,at,error,needPerm}
+// ===== 2.1: Compartilhamento =====
+// Cada pessoa grava só no próprio arquivo. Para mandar ou pegar uma tarefa, o pedido fica na
+// "caixa de saída" (mail.outbox) dentro do arquivo de quem pede. O aplicativo da outra pessoa lê
+// esse arquivo, aplica o que é endereçado a ela e responde (mail.acks) no arquivo dela. Quem pediu
+// vê a resposta e tira o pedido da caixa de saída.
+let others=[];      // [{id,name,handle,ownerId}] guardado no navegador
+let viewing=null;   // {id}: lista aberta ao lado da minha
+const otherState={};// id -> {data,settings,fileTime,at,error,needPerm}
 const openRoSubs=new Set();
+let mail={outbox:[],acks:{}};
+function cleanMail(m){
+  return {outbox:Array.isArray(m&&m.outbox)?m.outbox.filter(o=>o&&o.id&&o.to):[],acks:(m&&m.acks&&typeof m.acks==='object'&&!Array.isArray(m.acks))?m.acks:{}};
+}
+function loadMail(){try{const m=JSON.parse(localStorage.getItem('controleTarefasMail')||'null');if(m)mail=cleanMail(m);}catch(e){}}
+function saveMail(){try{localStorage.setItem('controleTarefasMail',JSON.stringify(mail));}catch(e){}try{scheduleFileWrite();}catch(e){}}
+function myId(){if(!cfg.ownerId){cfg.ownerId=uid()+uid();saveCfg();}return cfg.ownerId;}
+function myName(){return String(cfg.ownerName||'').trim()||'Sem nome';}
+function otherName(o){const st=otherState[o.id];return String((st&&st.settings&&st.settings.ownerName)||o.name||'outra pessoa').trim().slice(0,40);}
+function fmtWhen(t){const d=new Date(t||0);if(isNaN(d))return '';return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' às '+hhmm(t);}
+function hhmm(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+const safeColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#757575';
+const safeTheme=t=>THEME_CLASSES.includes(t)?t:'dark';
+
+// Tarefa vinda de outro arquivo: só os campos conhecidos, com tipos conferidos
+function sanitizeTask(t){
+  const s=v=>typeof v==='string'?v:'';
+  const out={id:s(t.id)||uid(),text:s(t.text)||'(sem texto)',done:!!t.done};
+  if(['alta','media','baixa'].includes(t.priority))out.priority=t.priority;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s(t.date)))out.date=t.date;
+  if(s(t.note))out.note=t.note;
+  if(t.strike===false)out.strike=false;
+  if(s(t.repeat)){out.repeat=t.repeat;if(s(t.repeatUntil))out.repeatUntil=t.repeatUntil;if(s(t.lastReset))out.lastReset=t.lastReset;}
+  if(Array.isArray(t.subtasks))out.subtasks=t.subtasks.filter(x=>x&&typeof x==='object').map(x=>({id:s(x.id)||uid(),text:s(x.text),done:!!x.done,strike:x.strike!==false}));
+  const o=t.origin;
+  if(o&&typeof o==='object'&&(o.kind==='sent'||o.kind==='taken'))out.origin={kind:o.kind,by:s(o.by).slice(0,40),byId:s(o.byId),at:typeof o.at==='number'?o.at:0};
+  return out;
+}
+const cloneTask=t=>JSON.parse(JSON.stringify(t));
+// Mudanças entre listas valem para a lista e para todo o histórico do desfazer:
+// desfazer nunca traz de volta uma tarefa que já foi para a outra pessoa, nem some com uma que chegou.
+function mutateEverywhere(fn){
+  fn(data);
+  undoStack.forEach(it=>{try{const d=JSON.parse(it.d);fn(d);it.d=JSON.stringify(d);}catch(e){}});
+}
+function removeTaskFrom(d,id){d.sections.forEach(s=>{s.tasks=s.tasks.filter(t=>t.id!==id);});}
+function insertTaskInto(d,task,sectionId,index){
+  let sec=d.sections.find(s=>s.id===sectionId)||d.sections[0];
+  if(!sec){sec={id:'recebidas',title:'Recebidas',desc:'',color:'#1e88e5',tasks:[]};d.sections.push(sec);}
+  let i=typeof index==='number'?index:sec.tasks.length;
+  if(i<0||i>sec.tasks.length)i=sec.tasks.length;
+  sec.tasks.splice(i,0,task);
+}
+function transitIds(){return new Set(mail.outbox.filter(op=>op.type==='take').map(op=>op.newId));}
+function originLabel(t){
+  const o=t.origin;if(!o||!o.by)return null;
+  return {text:o.kind==='sent'?'Enviada por '+o.by:'Veio da lista de '+o.by,title:(o.kind==='sent'?'Enviada por '+o.by:'Veio da lista de '+o.by)+(o.at?' em '+fmtWhen(o.at):'')};
+}
+
 async function loadOthers(){
   if(!SHARING_ENABLED){const b=document.getElementById('othersBtn');if(b)b.remove();return;}
   try{const v=await idbGet('otherLists');others=Array.isArray(v)?v.filter(o=>o&&o.id&&o.handle):[];}catch(e){others=[];}
   updateOthersBtn();
+  pollOthers(false);
 }
-async function saveOthers(){try{await idbSet('otherLists',others);}catch(e){}}
+async function saveOthers(){try{await idbSet('otherLists',others.map(o=>({id:o.id,name:o.name,handle:o.handle,ownerId:o.ownerId||''})));}catch(e){}}
 function updateOthersBtn(){
   const b=document.getElementById('othersBtn');if(!b)return;
   b.classList.toggle('active',!!viewing);
-  b.title=viewing?'Voltar para a minha lista':'Ver lista de outra pessoa';
+  b.classList.toggle('attn',others.some(o=>otherState[o.id]&&otherState[o.id].needPerm));
+  b.title=viewing?'Listas compartilhadas · aberta: '+(others.find(o=>o.id===viewing.id)?otherName(others.find(o=>o.id===viewing.id)):''):'Listas compartilhadas';
+}
+function openShareSettings(){
+  if(activePanel==='settings'){switchSettingsTab('outras');}
+  else{settingsTab='outras';openPanel('settings');}
 }
 function othersBtnClick(ev){
   if(!SHARING_ENABLED)return;
@@ -1772,15 +2013,11 @@ function othersBtnClick(ev){
   const btn=document.getElementById('othersBtn');
   if(document.querySelector('.context-menu.others-menu')){closeMenus();return;}   // segundo clique fecha
   closeMenus();
-  const manage=()=>{
-    if(activePanel==='settings'){switchSettingsTab('outras');}
-    else{settingsTab='outras';openPanel('settings');}
-  };
   const r=btn.getBoundingClientRect();
-  const menu=mkEl('div',{class:'context-menu others-menu',style:'left:'+Math.max(8,Math.min(r.left,window.innerWidth-250))+'px;top:'+(r.bottom+6)+'px'});
+  const menu=mkEl('div',{class:'context-menu others-menu',style:'left:'+Math.max(8,Math.min(r.left,window.innerWidth-260))+'px;top:'+(r.bottom+6)+'px'});
   menu.appendChild(mkEl('div',{class:'menu-title'},[t$('Listas compartilhadas')]));
   if(viewing){
-    const back=mkEl('button',{class:'menu-strong'},[t$('Voltar para a minha lista')]);
+    const back=mkEl('button',{class:'menu-strong'},[t$('Fechar a lista ao lado')]);
     back.addEventListener('click',()=>{closeMenus();stopViewing();});
     menu.appendChild(back);
   }
@@ -1788,13 +2025,20 @@ function othersBtnClick(ev){
     menu.appendChild(mkEl('div',{class:'menu-empty'},[t$('Nenhuma lista adicionada')]));
   } else others.forEach(o=>{
     const cur=viewing&&viewing.id===o.id;
-    const b=mkEl('button',{class:cur?'menu-current':''},[t$((cur?'✓ ':'')+'Lista de '+o.name)]);
+    const st=otherState[o.id];
+    const b=mkEl('button',{class:cur?'menu-current':''},[t$((cur?'✓ ':'')+'Lista de '+otherName(o)+(st&&st.needPerm?'  · precisa de permissão':''))]);
     b.addEventListener('click',()=>{closeMenus();if(!cur)viewOther(o.id);});
     menu.appendChild(b);
   });
+  if(others.length){
+    const chk=mkEl('button',{},[t$('Conferir agora')]);
+    chk.title='Lê as listas compartilhadas e recebe as tarefas que estiverem a caminho';
+    chk.addEventListener('click',()=>{closeMenus();pollOthers(true).then(()=>flashMessage('Listas conferidas'));});
+    menu.appendChild(chk);
+  }
   menu.appendChild(mkEl('hr'));
-  const g=mkEl('button',{},[t$(others.length?'Gerenciar listas...':'Adicionar lista...')]);
-  g.addEventListener('click',()=>{closeMenus();manage();});
+  const g=mkEl('button',{},[t$(others.length?'Gerenciar compartilhamento...':'Adicionar lista...')]);
+  g.addEventListener('click',()=>{closeMenus();openShareSettings();});
   menu.appendChild(g);
   document.body.appendChild(menu);
 }
@@ -1807,94 +2051,237 @@ async function addOther(){
   let p;
   try{p=JSON.parse(await (await h.getFile()).text());}catch(e){alert('Não foi possível ler o arquivo: '+e.message);return;}
   if(!p||!Array.isArray(p.sections)){alert('Este arquivo não é uma lista de tarefas.');return;}
-  const nm=((prompt('De quem é esta lista? (o nome aparece no botão)','')||'').trim()).slice(0,40);
+  const st=p.settings&&typeof p.settings==='object'?p.settings:{};
+  if(st.ownerId&&st.ownerId===myId()){alert('Este arquivo é uma cópia da sua própria lista.');return;}
+  if(st.ownerId&&others.some(o=>o.ownerId===st.ownerId)){alert('A lista desta pessoa já foi adicionada.');return;}
+  const nm=((prompt('De quem é esta lista? (o nome aparece no botão)',String(st.ownerName||'').trim().slice(0,40))||'').trim()).slice(0,40);
   if(!nm)return;
-  others.push({id:uid(),name:nm,handle:h});
-  await saveOthers();updateOthersBtn();renderPanel();
+  const o={id:uid(),name:nm,handle:h,ownerId:st.ownerId||''};
+  others.push(o);
+  await saveOthers();
+  await readOther(o,false);
+  updateOthersBtn();renderPanel();
   flashMessage('Lista de '+nm+' adicionada');
+}
+// Pedidos ainda sem resposta para uma pessoa: as enviadas voltam, as retiradas saem
+function cancelOpsTo(ownerId){
+  const ops=mail.outbox.filter(op=>op.to===ownerId);if(!ops.length)return 0;
+  ops.forEach(op=>{
+    if(op.type==='give'&&op.task)mutateEverywhere(d=>insertTaskInto(d,cloneTask(op.task),op.fromSectionId,null));
+    else if(op.type==='take')mutateEverywhere(d=>removeTaskFrom(d,op.newId));
+  });
+  mail.outbox=mail.outbox.filter(op=>op.to!==ownerId);
+  saveMail();save();render();
+  return ops.length;
 }
 async function removeOther(id){
   const o=others.find(x=>x.id===id);if(!o)return;
-  if(!confirm('Remover a lista de '+o.name+' daqui? O arquivo dela não é apagado.'))return;
-  others=others.filter(x=>x.id!==id);
+  const pend=o.ownerId?mail.outbox.filter(op=>op.to===o.ownerId).length:0;
+  if(!confirm('Remover a lista de '+otherName(o)+' daqui? O arquivo dela não é apagado.'+(pend?'\n\n'+(pend===1?'Há 1 tarefa a caminho':'Há '+pend+' tarefas a caminho')+' entre vocês: as enviadas voltam para a sua lista e as retiradas saem dela.':'')))return;
+  if(pend)cancelOpsTo(o.ownerId);
+  others=others.filter(x=>x.id!==id);delete otherState[id];
   if(viewing&&viewing.id===id)stopViewing();
   await saveOthers();updateOthersBtn();renderPanel();
 }
 async function viewOther(id){
   const o=others.find(x=>x.id===id);if(!o)return;
-  viewing={id:o.id,name:o.name,data:null,fileTime:0,at:0,error:'',needPerm:false};
+  viewing={id:o.id};
   openRoSubs.clear();
   renderView();
-  await refreshViewing(true);
-  if(viewing&&viewing.id===id&&!animOff()){const v=document.getElementById('otherView');if(v)v.classList.add('fx-in');}
-}
-async function refreshViewing(byUser){
-  if(!viewing)return;
-  const id=viewing.id;
-  const o=others.find(x=>x.id===id);if(!o){stopViewing();return;}
-  try{
-    let perm=await o.handle.queryPermission({mode:'read'});
-    if(perm!=='granted'&&byUser){try{perm=await o.handle.requestPermission({mode:'read'});}catch(e){}}
-    if(!viewing||viewing.id!==id)return;
-    if(perm!=='granted'){viewing.needPerm=true;renderView();return;}
-    viewing.needPerm=false;
-    const f=await o.handle.getFile();
-    if(!byUser&&viewing.data&&f.lastModified===viewing.fileTime){viewing.at=Date.now();updateViewStamp();return;} // nada mudou
-    const p=JSON.parse(await f.text());
-    if(!p||!Array.isArray(p.sections))throw new Error('o arquivo não é uma lista de tarefas');
-    if(!viewing||viewing.id!==id)return;
-    viewing.data=p;viewing.fileTime=f.lastModified;viewing.at=Date.now();viewing.error='';
-  }catch(e){
-    if(!viewing||viewing.id!==id)return;
-    viewing.error=(e&&e.message)||'não foi possível ler o arquivo';
-  }
-  renderView();
+  await readOther(o,true);
+  if(viewing&&viewing.id===id&&!animOff()){const v=document.getElementById('otherView');if(v){v.classList.remove('fx-in');void v.offsetWidth;v.classList.add('fx-in');}}
 }
 function stopViewing(){
   viewing=null;openRoSubs.clear();
   const v=document.getElementById('otherView');if(v)v.classList.remove('fx-in');
   renderView();
-  if(!animOff()){const g=document.getElementById('grid');if(g){g.classList.remove('fx-in');void g.offsetWidth;g.classList.add('fx-in');}}
 }
-function hhmm(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+// Lê o arquivo de uma pessoa e troca a correspondência com ela
+async function readOther(o,byUser){
+  const st=otherState[o.id]||(otherState[o.id]={data:null,settings:null,fileTime:0,at:0,error:'',needPerm:false});
+  try{
+    let perm=await o.handle.queryPermission({mode:'read'});
+    if(perm!=='granted'&&byUser){try{perm=await o.handle.requestPermission({mode:'read'});}catch(e){}}
+    if(!others.includes(o))return;
+    if(perm!=='granted'){st.needPerm=true;updateOthersBtn();if(viewing&&viewing.id===o.id)renderView();return;}
+    st.needPerm=false;
+    const f=await o.handle.getFile();
+    if(!byUser&&st.data&&f.lastModified===st.fileTime&&!st.error){st.at=Date.now();updateViewStamp();return;} // nada mudou
+    const p=JSON.parse(await f.text());
+    if(!p||!Array.isArray(p.sections))throw new Error('o arquivo não é uma lista de tarefas');
+    if(!others.includes(o))return;
+    const {settings,mail:theirMail,...rest}=p;
+    st.data=rest;st.settings=settings&&typeof settings==='object'?settings:{};st.fileTime=f.lastModified;st.at=Date.now();st.error='';
+    processMail(o,st,cleanMail(theirMail));
+  }catch(e){
+    st.error=(e&&e.message)||'não foi possível ler o arquivo';
+  }
+  updateOthersBtn();
+  if(viewing&&viewing.id===o.id)renderView();
+}
+let polling=false;
+async function pollOthers(byUser){
+  if(!SHARING_ENABLED||polling)return;
+  polling=true;
+  try{for(const o of others.slice())await readOther(o,byUser);}finally{polling=false;}
+}
+function processMail(o,st,theirMail){
+  const theirId=String(st.settings.ownerId||'');
+  if(!theirId)return;   // lista de uma versão antiga: só dá para ver
+  if(o.ownerId!==theirId){o.ownerId=theirId;saveOthers();}
+  const me=myId();
+  const who=otherName(o);
+  let mailChanged=false,dataChanged=false;const msgs=[];
+  // 1) pedidos da outra pessoa para mim
+  const forMe=theirMail.outbox.filter(op=>op.to===me);
+  const acks=mail.acks[theirId]||{};
+  forMe.forEach(op=>{
+    if(acks[op.id])return;
+    const r=applyIncoming(op,who);
+    acks[op.id]=r.ok?'ok':'no';mailChanged=true;
+    if(r.changed)dataChanged=true;
+    if(r.msg)msgs.push(r.msg);
+  });
+  Object.keys(acks).forEach(k=>{if(!forMe.some(op=>op.id===k)){delete acks[k];mailChanged=true;}}); // ela já limpou
+  if(Object.keys(acks).length)mail.acks[theirId]=acks;
+  else if(mail.acks[theirId]){delete mail.acks[theirId];mailChanged=true;}
+  // 2) respostas dela aos meus pedidos
+  const theirAcks=theirMail.acks[me]||{};
+  mail.outbox=mail.outbox.filter(op=>{
+    if(op.to!==theirId||!theirAcks[op.id])return true;
+    if(theirAcks[op.id]==='no'){
+      if(op.type==='give'&&op.task){mutateEverywhere(d=>insertTaskInto(d,cloneTask(op.task),op.fromSectionId,null));msgs.push(who+' não está recebendo tarefas: "'+q(op.task.text)+'" voltou para a sua lista');}
+      else if(op.type==='take'){mutateEverywhere(d=>removeTaskFrom(d,op.newId));msgs.push(who+' não permitiu retirar a tarefa');}
+      dataChanged=true;
+    }
+    mailChanged=true;
+    return false;
+  });
+  if(dataChanged)save();
+  if(mailChanged)saveMail();
+  if(dataChanged||mailChanged)safeRender();
+  if(msgs.length)showIndicator(msgs.length>1?msgs.length+' novidades: '+msgs.join(' · '):msgs[0],5000);
+}
+function applyIncoming(op,who){
+  const me=myId();
+  if(op.type==='give'){
+    if(cfg.shareReceive===false||!op.task||typeof op.task!=='object')return{ok:false};
+    const t=sanitizeTask(op.task);
+    if(t.origin&&t.origin.kind==='taken'&&t.origin.byId===me)delete t.origin; // voltou para a dona
+    else t.origin={kind:'sent',by:String(op.fromName||who).slice(0,40),byId:String(op.from||''),at:typeof op.at==='number'?op.at:Date.now()};
+    if(findTask(t.id))t.id=uid();
+    mutateEverywhere(d=>insertTaskInto(d,cloneTask(t),op.sectionId,op.index));
+    fx.task=t.id;
+    return{ok:true,changed:true,msg:who+' enviou: '+q(t.text)};
+  }
+  if(op.type==='take'){
+    const f=findTask(String(op.taskId||''));
+    if(!f)return{ok:true};   // já não está aqui
+    const isHers=f.task.origin&&f.task.origin.kind==='sent'&&f.task.origin.byId===op.from;
+    if(!cfg.shareAllowTake&&!isHers)return{ok:false};
+    const txt=f.task.text;
+    mutateEverywhere(d=>removeTaskFrom(d,f.task.id));
+    fx.flip=true;
+    return{ok:true,changed:true,msg:who+' levou: '+q(txt)};
+  }
+  return{ok:false};
+}
+function canExchange(o){
+  const st=otherState[o.id];
+  if(!st||!st.data||st.error||st.needPerm){flashMessage('Ainda não deu para ler a lista de '+otherName(o));return false;}
+  if(!st.settings.ownerId){flashMessage('A lista de '+otherName(o)+' é de uma versão antiga do aplicativo: dá só para ver');return false;}
+  if(!fileActive()){flashMessage('Para trocar tarefas, conecte o seu arquivo de salvamento (Configurações > Salvamento)');return false;}
+  return true;
+}
+// Arrastei uma tarefa minha para a lista da outra pessoa
+function giveTask(taskId,o,sectionId,index){
+  if(!canExchange(o))return;
+  const st=otherState[o.id];
+  if(st.settings.shareReceive===false){flashMessage(otherName(o)+' não está recebendo tarefas');return;}
+  const f=findTask(taskId);if(!f)return;
+  if(transitIds().has(taskId)){flashMessage('Esta tarefa ainda está a caminho. Espere a confirmação');return;}
+  const t=cloneTask(f.task);delete t.noteOpen;delete t.metaOpen;delete t.open;
+  const fromSectionId=f.section.id;
+  mutateEverywhere(d=>removeTaskFrom(d,taskId));
+  mail.outbox.push({id:uid()+uid(),type:'give',from:myId(),fromName:myName(),to:st.settings.ownerId,task:t,sectionId,index,fromSectionId,at:Date.now()});
+  saveMail();fx.flip=true;save();render();renderView();
+  showIndicator('Enviada para '+otherName(o)+'. Ela recebe quando o aplicativo dela ler o seu arquivo.',3500);
+}
+// Arrastei uma tarefa da lista da outra pessoa para a minha
+function takeTask(o,task,sectionId,index){
+  if(!canExchange(o))return;
+  const st=otherState[o.id];
+  const me=myId();
+  const mine=task.origin&&task.origin.kind==='sent'&&task.origin.byId===me;
+  if(st.settings.shareAllowTake!==true&&!mine){flashMessage(otherName(o)+' não permite retirar tarefas da lista dela');return;}
+  if(mail.outbox.some(op=>op.type==='take'&&op.to===st.settings.ownerId&&op.taskId===task.id))return;
+  const t=sanitizeTask(task);
+  if(mine)delete t.origin;   // a tarefa era minha e voltou
+  else t.origin={kind:'taken',by:otherName(o),byId:st.settings.ownerId,at:Date.now()};
+  const theirId=t.id;
+  if(findTask(t.id))t.id=uid();
+  mutateEverywhere(d=>insertTaskInto(d,cloneTask(t),sectionId,index));
+  mail.outbox.push({id:uid()+uid(),type:'take',from:me,fromName:myName(),to:st.settings.ownerId,taskId:theirId,newId:t.id,at:Date.now()});
+  saveMail();fx.task=t.id;save();render();renderView();
+  showIndicator((mine?'Tarefa trazida de volta':'Tarefa trazida da lista de '+otherName(o))+'. Sai de lá quando o aplicativo dela confirmar.',3500);
+}
+
 function updateViewStamp(){
-  const el=document.getElementById('obSub');
-  if(el&&viewing&&viewing.data&&!viewing.error&&!viewing.needPerm)el.textContent='Só leitura · arquivo salvo por '+viewing.name+' às '+hhmm(viewing.fileTime)+' · conferido às '+hhmm(viewing.at);
+  const el=document.getElementById('obSub');if(!el||!viewing)return;
+  const st=otherState[viewing.id];
+  if(st&&st.data&&!st.error&&!st.needPerm)el.textContent='Salva por ela às '+hhmm(st.fileTime)+' · conferida às '+hhmm(st.at);
 }
-const safeColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#757575';
 function renderView(){
   document.documentElement.classList.toggle('viewing-other',!!viewing);
+  document.documentElement.style.setProperty('--pane-cols',Math.max(1,Math.round((cfg.cols||2)/2)));
   updateOthersBtn();
   const box=document.getElementById('otherView');if(!box)return;
   box.innerHTML='';
   if(!viewing)return;
-  // faixa do topo
-  const back=mkEl('button',{class:'setting-btn'},[t$('Voltar para a minha lista')]);
-  back.addEventListener('click',stopViewing);
+  const o=others.find(x=>x.id===viewing.id);if(!o){viewing=null;renderView();return;}
+  const st=otherState[o.id]||{};
+  const pane=mkEl('div',{class:'tscope '+safeTheme(st.settings&&st.settings.theme)});
+  // faixa do topo, na cor da barra dela
   const sub=mkEl('span',{class:'ob-sub',id:'obSub'});
-  const bar=mkEl('div',{class:'other-banner'},[mkEl('span',{class:'ob-title'},[t$('Lista de '+viewing.name)]),mkEl('span',{class:'ob-badge'},[t$('SÓ LEITURA')]),sub]);
-  if(viewing.needPerm){
-    sub.textContent='O Chrome precisa da sua permissão para ler o arquivo de '+viewing.name+'.';
-    const ok=mkEl('button',{class:'setting-btn'},[t$('Permitir')]);ok.addEventListener('click',()=>refreshViewing(true));bar.appendChild(ok);
-  } else if(viewing.error){
-    sub.classList.add('err');sub.textContent='Não deu para ler a lista: '+viewing.error;
-    const again=mkEl('button',{class:'setting-btn'},[t$('Tentar de novo')]);again.addEventListener('click',()=>refreshViewing(true));bar.appendChild(again);
-  } else if(!viewing.data){
+  const bar=mkEl('div',{class:'other-banner'},[mkEl('span',{class:'ob-title'},[t$('Lista de '+otherName(o))]),sub]);
+  const btns=mkEl('div',{class:'ob-btns'});
+  if(st.needPerm){
+    sub.textContent='O Chrome precisa da sua permissão para ler o arquivo.';
+    const ok=mkEl('button',{class:'setting-btn'},[t$('Permitir')]);ok.addEventListener('click',()=>readOther(o,true));btns.appendChild(ok);
+  } else if(st.error){
+    sub.classList.add('err');sub.textContent='Não deu para ler a lista: '+st.error;
+    const again=mkEl('button',{class:'setting-btn'},[t$('Tentar de novo')]);again.addEventListener('click',()=>readOther(o,true));btns.appendChild(again);
+  } else if(!st.data){
     sub.textContent='Carregando...';
   } else {
-    const upd=mkEl('button',{class:'setting-btn'},[t$('Atualizar')]);upd.addEventListener('click',()=>refreshViewing(true));bar.appendChild(upd);
+    const upd=mkEl('button',{class:'setting-btn',title:'Ler o arquivo de novo agora'},[t$('Atualizar')]);upd.addEventListener('click',()=>readOther(o,true));btns.appendChild(upd);
   }
-  bar.appendChild(back);
-  box.appendChild(bar);
-  if(!viewing.data)return;
-  updateViewStamp();
-  // seções da outra pessoa, sem nenhum controle de edição
-  const p=viewing.data;
+  const close=mkEl('button',{class:'setting-btn',title:'Fechar a lista ao lado'},[t$('✕')]);
+  close.addEventListener('click',stopViewing);btns.appendChild(close);
+  bar.appendChild(btns);
+  pane.appendChild(bar);
+  if(st.data){
+    updateViewStamp();
+    const s=st.settings||{};
+    const old=!s.ownerId;
+    const rules=old?'Lista de uma versão antiga do aplicativo: dá só para ver.'
+      :'Arraste tarefas entre as listas. '+(s.shareReceive===false?'Ela não está recebendo tarefas.':'Ela recebe tarefas.')+' '+(s.shareAllowTake===true?'Você pode trazer tarefas dela.':'Você só pode trazer de volta as que enviou.');
+    pane.appendChild(mkEl('div',{class:'ob-rules'},[t$(rules)]));
+    pane.appendChild(renderOtherGrid(o,st));
+  }
+  box.appendChild(pane);
+}
+function renderOtherGrid(o,st){
+  const p=st.data, s=st.settings||{};
+  const me=myId();
+  const theirId=s.ownerId;
+  const taking=new Set(mail.outbox.filter(op=>op.type==='take'&&op.to===theirId).map(op=>op.taskId));
+  const giving=mail.outbox.filter(op=>op.type==='give'&&op.to===theirId);
   const secs=p.sections.filter(x=>x&&x.pinned).concat(p.sections.filter(x=>x&&!x.pinned));
   const grid=mkEl('div',{class:'grid other-grid'});
-  secs.forEach(sec=>{
+  secs.forEach((sec,si)=>{
     const color=safeColor(sec.color);
-    const all=(Array.isArray(sec.tasks)?sec.tasks:[]).filter(t=>t&&!t.hidden);
+    const all=(Array.isArray(sec.tasks)?sec.tasks:[]).filter(t=>t&&!t.hidden&&!taking.has(t.id));
     const shown=all.filter(t=>!(cfg.focus&&t.done));
     const sEl=mkEl('div',{class:'section'});
     sEl.appendChild(mkEl('div',{class:'section-bar-wrap'},[mkEl('div',{class:'section-bar',style:'background:'+color})]));
@@ -1908,19 +2295,62 @@ function renderView(){
     if(sec.desc)header.appendChild(mkEl('div',{class:'section-desc',style:'cursor:default'},[t$(String(sec.desc))]));
     sEl.appendChild(header);
     const list=mkEl('div',{class:'task-list'});
-    if(!shown.length)list.appendChild(mkEl('div',{class:'empty-hint'},[t$(all.length&&cfg.focus?'Tudo concluído por aqui':'Sem tarefas')]));
-    shown.forEach(t=>list.appendChild(renderReadTask(t)));
+    const secId=String(sec.id||'');
+    const mineHere=giving.filter(op=>op.sectionId===secId||(!secs.some(x=>String(x.id)===op.sectionId)&&si===0));
+    if(!shown.length&&!mineHere.length)list.appendChild(mkEl('div',{class:'empty-hint'},[t$(all.length&&cfg.focus?'Tudo concluído por aqui':'Sem tarefas')]));
+    shown.forEach(t=>list.appendChild(renderReadTask(t,o,me,s)));
+    mineHere.forEach(op=>{
+      const el=renderReadTask(op.task,o,me,s,true);
+      const kids=list.querySelectorAll('.task');const i=typeof op.index==='number'?op.index:kids.length;
+      if(i<kids.length)list.insertBefore(el,kids[i]);else list.appendChild(el);
+    });
+    // soltar uma tarefa minha aqui = enviar para ela
+    if(s.ownerId){
+      list.addEventListener('dragover',e=>{
+        if(!dragState.taskId||dragState.ext)return;
+        e.preventDefault();e.stopPropagation();
+        if(s.shareReceive===false){e.dataTransfer.dropEffect='none';list.classList.add('drop-refused');return;}
+        list.classList.add('drag-over');handleListDragOver(e,list,{id:secId});
+      });
+      list.addEventListener('dragleave',e=>{if(!list.contains(e.relatedTarget)){list.classList.remove('drag-over','drop-refused');}});
+      list.addEventListener('drop',e=>{
+        if(!dragState.taskId||dragState.ext)return;
+        e.preventDefault();e.stopPropagation();list.classList.remove('drag-over','drop-refused');
+        const idx=dragState.slotIndex;const id=dragState.taskId;clearSlot();
+        if(s.shareReceive===false){flashMessage(otherName(o)+' não está recebendo tarefas');return;}
+        giveTask(id,o,secId,idx);
+      });
+    }
     sEl.appendChild(list);
     grid.appendChild(sEl);
   });
-  box.appendChild(grid);
+  return grid;
 }
-function renderReadTask(t){
+function renderReadTask(t,o,me,s,inTransit){
   const prio=['alta','media','baixa'].includes(t.priority)?' prio-'+t.priority:'';
-  const el=mkEl('div',{class:'task'+prio});
+  const mine=t.origin&&t.origin.kind==='sent'&&t.origin.byId===me;
+  const canTake=!inTransit&&!!(s&&s.ownerId)&&(s.shareAllowTake===true||mine);
+  const el=mkEl('div',{class:'task'+prio+(inTransit?' in-transit':'')+(canTake?' can-take':'')});
+  if(inTransit)el.title='A caminho: chega quando o aplicativo de '+otherName(o)+' ler o seu arquivo';
+  if(canTake){
+    el.draggable=true;
+    el.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain',String(t.id||''));e.dataTransfer.effectAllowed='move';
+      const i=new Image();i.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';e.dataTransfer.setDragImage(i,0,0);
+      dragState.taskId='ext:'+t.id;dragState.ext={otherId:o.id,task:t};
+      requestAnimationFrame(()=>el.classList.add('dragging'));startGhost(String(t.text||''));
+    });
+    el.addEventListener('dragend',()=>{
+      el.classList.remove('dragging');removeGhost();clearSlot();dragState.taskId=null;dragState.ext=null;
+      if(pendingRender)setTimeout(()=>{if(pendingRender)safeRender();},60);
+    });
+  }
   const cb=mkEl('input',{type:'checkbox',class:'task-checkbox',disabled:'disabled'});cb.checked=!!t.done;
   const txt=mkEl('div',{class:'task-text'+(t.done&&t.strike!==false?' done':'')},[t$(String(t.text||''))]);
   const row=[cb,txt];
+  const ol=originLabel(t);
+  if(ol)row.push(mkEl('span',{class:'origin-tag',title:ol.title},[t$(ol.text)]));
+  if(inTransit)row.push(mkEl('span',{class:'transit-tag'},[t$('a caminho')]));
   if(typeof t.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)){
     const [y,m,dd]=t.date.split('-');
     const label=t.date===todayKey()?'Hoje':(dd+'/'+m+(y!==String(new Date().getFullYear())?'/'+y.slice(2):''));
@@ -1965,7 +2395,7 @@ function showLaunchNotice(force){
   ok.addEventListener('click',close);
   const card=mkEl('div',{class:'launch-card',role:'dialog','aria-modal':'true'},[
     mkEl('div',{class:'launch-head'},[ic,mkEl('div',{},[
-      mkEl('div',{class:'launch-kicker'},[t$('Lançamento oficial')]),
+      mkEl('div',{class:'launch-kicker'},[t$(entry.kicker||'Nova versão')]),
       mkEl('div',{class:'launch-title'},[t$('Controle de Tarefas '+APP_VERSION)]),
       mkEl('div',{class:'launch-sub'},[t$(entry.title+' · '+entry.when)])
     ])]),
@@ -1987,7 +2417,7 @@ function trackEditForBackup(){
   try{let e=parseInt(localStorage.getItem('controleTarefasEditsSinceExport')||'0',10)+1;localStorage.setItem('controleTarefasEditsSinceExport',String(e));if(e>=cfg.autoBackupEdits)exportJSON(true);}catch(e){}
 }
 function exportJSON(isAuto){
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const blob=new Blob([fileContent()],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=(isAuto?'backup-auto-':'controle-de-tarefas-')+todayKey()+'.json';a.click();URL.revokeObjectURL(url);
   try{localStorage.setItem('controleTarefasLastExport',Date.now().toString());localStorage.setItem('controleTarefasEditsSinceExport','0');}catch(e){}
@@ -1996,7 +2426,7 @@ function exportJSON(isAuto){
 function importJSON(event){
   const file=event.target.files[0];if(!file)return;
   const reader=new FileReader();
-  reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p?.sections){snap();data=p;save();render();flashMessage('Dados importados com sucesso');}else alert('Arquivo inválido.');}catch(err){alert('Erro: '+err.message);}};
+  reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p&&Array.isArray(p.sections)){snap('Dados importados');const withCfg=adoptFileContent(p);save();render();flashMessage(withCfg?'Tarefas e configurações importadas':'Dados importados com sucesso');}else alert('Arquivo inválido.');}catch(err){alert('Erro: '+err.message);}};
   reader.readAsText(file);event.target.value='';
 }
 function renderBackupWarning(){
@@ -2032,13 +2462,13 @@ const mainTitleEl=document.getElementById('mainTitle');
 mainTitleEl.addEventListener('blur',()=>{
   const v=mainTitleEl.textContent.trim();
   const shown=data.title||DEFAULT_TITLE;
-  if(v!==shown){snap();data.title=v;save();}
+  if(v!==shown){snap('Título da lista editado');data.title=v;save();}
   mainTitleEl.textContent=data.title||DEFAULT_TITLE;
 });
 mainTitleEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mainTitleEl.blur();}else if(e.key==='Escape'){e.preventDefault();mainTitleEl.textContent=data.title||DEFAULT_TITLE;mainTitleEl.blur();}});
 
 // Início
-load();loadCfg();applyTheme();applyRepeatResets();render();renderBackupWarning();
+load();loadCfg();loadMail();applyTheme();applyRepeatResets();render();renderBackupWarning();
 initFileSync();
 loadOthers();
 setTimeout(()=>showLaunchNotice(false),450);
@@ -2046,12 +2476,13 @@ setTimeout(()=>showLaunchNotice(false),450);
 // 2.0: verificação a cada minuto, mas só redesenha se algo mudou (repetição reiniciada ou virada do dia)
 let lastDay=todayKey();
 function tick(){
-  if(viewing&&!viewing.needPerm)refreshViewing(false);
+  pollOthers(false);
   const changed=applyRepeatResets();
   const day=todayKey();
   if(changed||day!==lastDay){lastDay=day;safeRender();}
 }
 setInterval(tick,60*1000);
+setInterval(()=>{if(viewing&&!document.hidden){const o=others.find(x=>x.id===viewing.id);if(o&&!(otherState[o.id]||{}).needPerm)readOther(o,false);}},20*1000); // lista ao lado: confere mais vezes
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 </script>
 </body>

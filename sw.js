@@ -1,6 +1,6 @@
 // Controle de Tarefas: guarda a página para abrir mesmo sem internet.
 // Sempre tenta a versão mais nova primeiro; sem internet, usa a cópia guardada.
-const CACHE='controle-tarefas-v2';
+const CACHE='controle-tarefas-v3';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',e=>{
