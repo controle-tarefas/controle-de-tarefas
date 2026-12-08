@@ -240,9 +240,9 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .context-menu hr { border:none; border-top:1px solid var(--border); margin:0; }
 /* Panel */
 /* Settings */
-.settings-panel { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:14px; }
-.settings-panel h2 { font-size:15px; margin:0 0 12px 0; }
-.settings-tabs { display:flex; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; position:relative; }
+.settings-panel { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:16px 22px 18px; margin:0 auto 14px; max-width:860px; box-shadow:0 8px 28px rgba(0,0,0,0.18); }
+.settings-panel h2 { font-size:15px; margin:0 0 12px 0; text-align:center; }
+.settings-tabs { display:flex; justify-content:center; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; position:relative; }
 .tab-indicator { position:absolute; left:0; top:0; height:2px; width:0; background:var(--accent); border-radius:2px; pointer-events:none; }
 .settings-viewport { position:relative; overflow:hidden; }
 .settings-tab { background:none; border:none; color:var(--text-dim); padding:6px 14px; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
@@ -250,7 +250,7 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .settings-tab.active { color:var(--text); }
 .setting-row { display:flex; align-items:center; gap:16px; padding:var(--d-cfg-pad); border-bottom:1px solid var(--border); transition:background-color 0.15s ease; }
 .setting-row:hover { background:rgba(128,128,128,0.06); }
-.settings-body { max-width:860px; }
+.settings-body { max-width:none; }
 .setting-row:last-child { border-bottom:none; }
 .setting-label { font-size:13px; color:var(--text); }
 .setting-desc { font-size:11px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
@@ -259,10 +259,18 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .setting-group-title:first-child { padding-top:0; }
 .toggle { position:relative; width:36px; height:20px; flex-shrink:0; }
 .toggle input { opacity:0; width:0; height:0; position:absolute; }
-.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:20px; cursor:pointer; transition:background 0.2s; }
+.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:20px; cursor:pointer; transition:background-color 0.25s ease, box-shadow 0.25s ease; }
 .toggle input:checked + .toggle-track { background:var(--accent); }
-.toggle-track:before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:white; border-radius:50%; transition:transform 0.2s; }
+.toggle-track:before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:white; border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,0.3); transition:transform 0.28s cubic-bezier(.3,1.4,.5,1); }
 .toggle input:checked + .toggle-track:before { transform:translateX(16px); }
+.toggle input:checked + .toggle-track { box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.toggle.fx-on .toggle-track:before { animation:knobOn 0.32s cubic-bezier(.3,1.2,.5,1); }
+.toggle.fx-off .toggle-track:before { animation:knobOff 0.32s cubic-bezier(.3,1.2,.5,1); }
+.toggle.fx-on .toggle-track { animation:trackOn 0.32s ease; }
+@keyframes knobOn { 0% { transform:translateX(0); } 45% { transform:translateX(5px) scaleX(1.35); } 100% { transform:translateX(16px); } }
+@keyframes knobOff { 0% { transform:translateX(16px); } 45% { transform:translateX(11px) scaleX(1.35); } 100% { transform:translateX(0); } }
+@keyframes trackOn { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); } }
+:root.no-anim .toggle .toggle-track, :root.no-anim .toggle .toggle-track:before { animation:none !important; transition:none !important; }
 .toggle.disabled-toggle .toggle-track { opacity:0.4; cursor:not-allowed; }
 .setting-select { background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; }
 .setting-btn { background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; white-space:nowrap; }
@@ -553,9 +561,16 @@ function findTask(id){for(const s of data.sections){const t=s.tasks.find(x=>x.id
 // 2.0: detalhes escolhidos antes de criar a tarefa (ficam só na memória, por seção)
 const drafts={};
 let draftOpenSection=null;
-function getDraft(id){return drafts[id]||(drafts[id]={date:'',priority:'',repeat:'',repeatUntil:''});}
-function draftHasValues(d){return !!(d.date||d.priority||d.repeat);}
-function resetDraft(id){const d=getDraft(id);d.date='';d.priority='';d.repeat='';d.repeatUntil='';}
+function getDraft(id){
+  const r=sectionRepeat(id);
+  const d=drafts[id]||(drafts[id]={date:'',priority:'',repeat:r,repeatUntil:'',defRepeat:r});
+  if(d.defRepeat!==r){if(d.repeat===d.defRepeat)d.repeat=r;d.defRepeat=r;} // padrão da seção mudou
+  return d;
+}
+const REPEAT_OK=['diaria','semanal','mensal'];
+function sectionRepeat(id){const s=data&&data.sections.find(x=>x.id===id);return s&&REPEAT_OK.includes(s.repeat)?s.repeat:'';}
+function draftHasValues(d){return !!(d.date||d.priority||(d.repeat&&d.repeat!==d.defRepeat));}
+function resetDraft(id){const d=getDraft(id);d.date='';d.priority='';d.defRepeat=sectionRepeat(id);d.repeat=d.defRepeat;d.repeatUntil='';}
 function stylePrioSelect(sel,v){
   sel.classList.remove('priority-alta','priority-media','priority-baixa');
   if(v){sel.classList.add('priority-'+v);sel.style.background='';sel.style.color='';}
@@ -608,22 +623,20 @@ function newTask(text,subtasks){return{id:uid(),text,done:false,strike:true,date
 function newSub(text){return{id:uid(),text,done:false,strike:true};}
 
 function defaultData(){return{sections:[
-  {id:'s1',title:'ROTINA - DIÁRIA',desc:'',color:'#e53935',tasks:[]},
-  {id:'s2',title:'ROTINA - SEMANAL',desc:'',color:'#fb8c00',tasks:[]},
-  {id:'s3',title:'EXTRAS - URGENTE',desc:'',color:'#e53935',tasks:[]},
-  {id:'s4',title:'EXTRAS - IMPORTANTE',desc:'',color:'#fb8c00',tasks:[]},
-  {id:'s5',title:'PAGAMENTOS',desc:'',color:'#1e88e5',tasks:[]},
-  {id:'s6',title:'PESSOAIS',desc:'',color:'#8e24aa',tasks:[]},
+  {id:'s1',title:'ROTINA DIÁRIA',desc:'Tarefas que reiniciam todos os dias',color:'#1e88e5',repeat:'diaria',tasks:[]},
+  {id:'s2',title:'ROTINA SEMANAL',desc:'Tarefas que reiniciam toda semana',color:'#8e24aa',repeat:'semanal',tasks:[]},
+  {id:'s3',title:'URGENTES',desc:'',color:'#e53935',tasks:[]},
+  {id:'s4',title:'IMPORTANTES',desc:'',color:'#fb8c00',tasks:[]},
 ]};}
 
 function defaultCfg(){return{
   theme:'dark',cols:2,fontSize:13,density:'comfortable',hideColorBar:false,
-  focus:false,noteFull:false,
-  autoSortDone:false,confirmDelete:false,showProgressDefault:true,
-  autoCompleteFromSubs:false,
+  focus:false,noteFull:true,
+  autoSortDone:true,confirmDelete:false,showProgressDefault:true,
+  autoCompleteFromSubs:true,
   autoBackupEdits:40,warnAfterDays:5,
   animations:'on',
-  ownerName:'',shareReceive:true,shareAllowTake:false
+  ownerName:'',shareReceive:true,shareAllowTake:true
 };}
 
 // Dates
@@ -718,7 +731,7 @@ function flashMessage(msg){showIndicator(msg,1600);}
 function flashUndo(msg){
   const expected=undoStack[undoStack.length-1]; // a ação deste aviso
   showIndicator(msg,5000,{label:'Desfazer',fn:()=>{
-    if(!expected||undoStack[undoStack.length-1]!==expected){flashMessage('Houve outra alteração depois. Use Ctrl+Z.');return;}
+    if(!expected||undoStack[undoStack.length-1]!==expected){flashMessage('Houve uma alteração posterior. Utilize Ctrl+Z.');return;}
     undo();
   }});
 }
@@ -781,7 +794,7 @@ function undoBtnClick(ev){
   const W=300;
   const menu=mkEl('div',{class:'context-menu undo-menu',style:'left:'+Math.max(8,Math.min(r.left,window.innerWidth-W-8))+'px;top:'+(r.bottom+6)+'px;width:'+W+'px'});
   menu.appendChild(mkEl('div',{class:'menu-title'},[t$('Desfazer até...')]));
-  if(!undoStack.length){menu.appendChild(mkEl('div',{class:'menu-empty'},[t$('Nenhuma ação desde que o aplicativo foi aberto')]));}
+  if(!undoStack.length){menu.appendChild(mkEl('div',{class:'menu-empty'},[t$('Nenhuma ação realizada desde a abertura do aplicativo')]));}
   else{
     const list=mkEl('div',{class:'undo-list'});
     const items=[];
@@ -796,7 +809,7 @@ function undoBtnClick(ev){
     }
     list.addEventListener('mouseleave',()=>items.forEach(x=>x.classList.remove('undo-hit')));
     menu.appendChild(list);
-    menu.appendChild(mkEl('div',{class:'undo-foot'},[t$('Escolher uma ação desfaz ela e as que vieram depois. Ctrl+Z desfaz uma por vez.')]));
+    menu.appendChild(mkEl('div',{class:'undo-foot'},[t$('Ao escolher uma ação, ela e todas as posteriores são desfeitas. Ctrl+Z desfaz uma ação por vez.')]));
   }
   document.body.appendChild(menu);
 }
@@ -836,27 +849,29 @@ document.addEventListener('keydown',e=>{
 // Histórico de versões (a mais nova primeiro). Cada lançamento ganha uma entrada aqui.
 const CHANGELOG=[
   {v:'2.1',when:'dezembro de 2026',title:'Listas compartilhadas',kicker:'Nova versão',items:[
-    'Compartilhamento: a lista de outra pessoa abre ao lado da sua, cada uma com o próprio tema',
+    'Compartilhamento: a lista de outra pessoa é exibida ao lado da sua, cada uma com o próprio tema',
     'Arraste tarefas entre as listas, com as etiquetas "Enviada por" e "Veio da lista de" e permissões para receber e retirar',
-    'Desfazer com lista: o botão ↩ mostra as últimas ações e volta para antes da escolhida',
-    'O arquivo de salvamento e o backup guardam também as configurações',
+    'Histórico do desfazer: o botão ↩ exibe as últimas ações e retorna a lista ao estado anterior à ação escolhida',
+    'O arquivo de salvamento e o backup passam a guardar também as configurações',
     'A barra da janela do aplicativo acompanha o tema',
-    'Comentários: o botão fica no "...", clicar fora salva e o ✕ apaga, com opção de desfazer',
-    'Configurações mais enxutas: Aparência em dois grupos, Backup recolhido e animações em liga/desliga',
-    'Endereço novo do aplicativo, sem nome pessoal'
+    'Comentários: o botão fica no menu "...", clicar fora salva e o ✕ exclui, com opção de desfazer',
+    'Configurações em uma janela centralizada e mais compacta, com interruptores animados, Aparência em dois grupos e Backup recolhido',
+    'Nova lista inicial: Rotina diária, Rotina semanal, Urgentes e Importantes; cada seção pode definir a repetição das novas tarefas',
+    'Textos revisados em todo o aplicativo',
+    'Novo endereço do aplicativo, sem nome pessoal'
   ]},
   {v:'2.0',when:'dezembro de 2026',title:'A grande atualização',kicker:'Lançamento oficial',items:[
-    'Vira aplicativo: instala pelo Chrome, com ícone e janela próprios, e recebe as atualizações sozinho',
-    'Salvamento automático num arquivo da sua pasta, sem precisar baixar backups',
-    'Animações: tarefas deslizam ao mudar de lugar, a tarefa nova pula para o lugar dela, seções trocam de posição deslizando',
-    'Detalhes na criação: data, prioridade e repetição antes de criar; com prioridade, a tarefa já entra no lugar certo',
+    'Aplicativo instalável pelo Chrome, com ícone e janela próprios e atualizações automáticas',
+    'Salvamento automático em um arquivo da sua pasta, sem a necessidade de baixar backups',
+    'Animações: as tarefas deslizam ao mudar de lugar, a nova tarefa se move até a sua posição e as seções trocam de posição de forma suave',
+    'Detalhes na criação: data, prioridade e repetição definidas antes de criar; com prioridade, a tarefa é inserida na posição correta',
     'Comentários nas tarefas, data visível no cartão e opção de duplicar',
-    'Desfazer direto no aviso do canto, colar várias linhas para criar várias tarefas e Esc para cancelar edições',
+    'Desfazer diretamente no aviso do canto, criação de várias tarefas ao colar várias linhas e tecla Esc para cancelar edições',
     'Modo foco, no lugar dos modos compacto e leitura',
     'Ocultas no rodapé de cada seção, com "Mostrar todas" e "Limpar ocultas"',
-    'Temas novos: Cinza, Roxo, Oceano, Floresta e Noite, e a barra do topo acompanhando cada tema',
+    'Novos temas: Cinza, Roxo, Oceano, Floresta e Noite, com a barra superior acompanhando cada tema',
     'Atalhos de teclado e configurações reorganizadas, com abas animadas',
-    'Correções: atualização automática que atrapalhava a digitação, setas das seções com 1 ou 3 colunas e repetição "Até data..."'
+    'Correções: atualização automática que interrompia a digitação, setas das seções com 1 ou 3 colunas e repetição "Até data..."'
   ]},
   {v:'1.0',when:'versão original',title:'A primeira lista',items:[
     'Seções com tarefas e subtarefas',
@@ -867,7 +882,8 @@ const CHANGELOG=[
   ]}
 ];
 let changelogOpen=false,changelogVersion=null;
-const SHORTCUTS=[['Ctrl + F','Ativa ou desativa o modo foco'],['Ctrl + ,','Abre ou fecha as configurações'],['Esc','Fecha configurações e menus e cancela a edição em andamento'],['Ctrl + Z','Desfaz a última ação']];
+let lastToggle=null; // último interruptor usado: mantém a animação se o painel for redesenhado
+const SHORTCUTS=[['Ctrl + F','Ativa ou desativa o modo foco'],['Ctrl + ,','Abre ou fecha as configurações'],['Esc','Fecha as configurações e os menus e cancela a edição em andamento'],['Ctrl + Z','Desfaz a última ação']];
 let shortcutsOpen=false;
 
 // Panels (2.0: abre e fecha com animação suave)
@@ -1004,8 +1020,13 @@ function buildSettingsBody(tab){
   function addToggle(label,desc,checked,onChange,disabled){
     const inp=Object.assign(mkEl('input',{type:'checkbox'}),{checked});
     if(disabled)inp.disabled=true;
-    const tog=mkEl('label',{class:'toggle'+(disabled?' disabled-toggle':'')},[inp,mkEl('div',{class:'toggle-track'})]);
-    inp.addEventListener('change',e=>onChange(e.target.checked));
+    const fxc=lastToggle&&lastToggle.label===label&&Date.now()-lastToggle.at<400?(checked?' fx-on':' fx-off'):'';
+    const tog=mkEl('label',{class:'toggle'+(disabled?' disabled-toggle':'')+fxc},[inp,mkEl('div',{class:'toggle-track'})]);
+    inp.addEventListener('change',e=>{
+      lastToggle={label,at:Date.now()};
+      tog.classList.remove('fx-on','fx-off');void tog.offsetWidth;tog.classList.add(e.target.checked?'fx-on':'fx-off');
+      onChange(e.target.checked);
+    });
     row(leftOf(label,desc),tog);
   }
   function addBtn(label,desc,btnLabel,onClick,danger){
@@ -1047,8 +1068,8 @@ function buildSettingsBody(tab){
     addToggle('Modo foco','Exibe apenas o que está pendente: oculta as tarefas concluídas, as tarefas ocultas e os controles das seções. Os botões das tarefas aparecem ao passar o mouse. Também pode ser ativado com Ctrl+F ou pelo botão de alvo na barra superior.',!!cfg.focus,v=>{setFocus(v);});
   }
   else if(tab==='comportamento'){
-    addToggle('Mover concluídas para o final','Ao concluir uma tarefa, ela vai para o fim da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
-    addToggle('Concluir tarefa pelas subtarefas','Quando todas as subtarefas são concluídas, a tarefa também é. Se alguma for desmarcada, a tarefa volta a ficar pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
+    addToggle('Mover concluídas para o final','Ao ser concluída, a tarefa é movida para o final da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
+    addToggle('Concluir tarefa pelas subtarefas','Quando todas as subtarefas forem concluídas, a tarefa também será. Se alguma for desmarcada, a tarefa voltará a ficar pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
     addToggle('Confirmar exclusão de tarefas','Pede confirmação antes de excluir. Mesmo desativado, é possível desfazer pelo aviso no canto da tela.',cfg.confirmDelete,v=>{cfg.confirmDelete=v;saveCfg();});
     // Atalhos do teclado: fechado mostra uma linha; aberto mostra a lista
     const sc=mkEl('div',{class:'shortcuts'+(shortcutsOpen?' open':'')});
@@ -1082,12 +1103,12 @@ function buildSettingsBody(tab){
         row(left,rb);
       } else row(left);
       addBtn('Criar arquivo de salvamento','Escolha uma pasta (por exemplo, no OneDrive) para criar o arquivo. A lista é gravada nele automaticamente a cada alteração.','Escolher pasta...',chooseSaveFile);
-      addBtn('Usar arquivo de salvamento existente','Retoma um arquivo de salvamento ou backup: as tarefas dele são carregadas e ele passa a ser atualizado automaticamente. Útil após limpar o Chrome ou trocar de computador.','Abrir arquivo...',openExistingFile);
+      addBtn('Usar arquivo de salvamento existente','Utiliza um arquivo de salvamento ou backup existente: as tarefas são carregadas e o arquivo passa a ser atualizado automaticamente. Útil após limpar os dados do Chrome ou trocar de computador.','Abrir arquivo...',openExistingFile);
       if(fileHandle)addBtn('Desconectar salvamento','Interrompe o salvamento automático. O arquivo é mantido na pasta.','Desconectar',disconnectFile,true);
     }
-    addCollapsible('Backup','cópias da lista em Downloads',()=>{
+    addCollapsible('Backup',null,()=>{
       addBtn('Baixar backup','Salva uma cópia da lista atual (.json) na pasta Downloads.','⬇ Baixar',()=>exportJSON(false));
-      addSelect('Backup automático','Baixa uma cópia da lista na pasta Downloads a cada número de alterações escolhido. Fica pausado enquanto o salvamento automático estiver ativo.',[[0,'Desativado'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
+      addSelect('Backup automático','Baixa uma cópia da lista para a pasta Downloads após o número de alterações escolhido. Permanece pausado enquanto o salvamento automático estiver ativo.',[[0,'Desativado'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
       addSelect('Lembrete de backup','Exibe um aviso no canto da tela após esse período sem backup. Não aparece enquanto o salvamento automático estiver ativo.',[[1,'Após 1 dia'],[3,'Após 3 dias'],[5,'Após 5 dias'],[7,'Após 1 semana'],[14,'Após 2 semanas'],[0,'Desativado']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
     });
   }
@@ -1117,11 +1138,11 @@ function buildSettingsBody(tab){
       const commit=()=>{const v=inp.value.trim().slice(0,40);if(v!==(cfg.ownerName||'')){cfg.ownerName=v;saveCfg();}};
       inp.addEventListener('change',commit);inp.addEventListener('blur',commit);
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}});
-      row(leftOf('Seu nome','Aparece para as outras pessoas: na sua lista e nas tarefas que você enviar ("Enviada por...").'),inp);
+      row(leftOf('Seu nome','Nome exibido para as outras pessoas na sua lista e nas tarefas que você enviar ("Enviada por...").'),inp);
     }
     addGroup('Permissões');
-    addToggle('Receber tarefas de outras pessoas','Quem tem a sua lista aberta pode arrastar tarefas para ela.',cfg.shareReceive!==false,v=>{cfg.shareReceive=v;saveCfg();});
-    addToggle('Permitir que retirem tarefas da sua lista','Quem tem a sua lista aberta pode trazer tarefas dela para a própria lista. Mesmo desligado, quem enviou uma tarefa para você pode trazê-la de volta.',!!cfg.shareAllowTake,v=>{cfg.shareAllowTake=v;saveCfg();});
+    addToggle('Receber tarefas de outras pessoas','Quem tiver a sua lista aberta poderá arrastar tarefas para ela.',cfg.shareReceive!==false,v=>{cfg.shareReceive=v;saveCfg();});
+    addToggle('Permitir que retirem tarefas da sua lista','Quem tiver a sua lista aberta poderá transferir tarefas dela para a própria lista. Mesmo com esta opção desativada, quem enviou uma tarefa para você poderá recuperá-la.',!!cfg.shareAllowTake,v=>{cfg.shareAllowTake=v;saveCfg();});
     addCollapsible('Compartilhar minha lista','passo a passo',()=>{
       const okFile=fileActive(), okName=!!String(cfg.ownerName||'').trim();
       const step=(n,title,desc,done,btn)=>{
@@ -1130,14 +1151,14 @@ function buildSettingsBody(tab){
       };
       let b1=null;
       if(!okName){b1=mkEl('button',{class:'setting-btn'},[t$('Preencher')]);b1.addEventListener('click',()=>{const i=document.querySelector('.settings-body .setting-text');if(i)i.focus();});}
-      step(1,'Escreva o seu nome','Fica no campo "Seu nome", logo acima.',okName,b1);
+      step(1,'Escreva o seu nome','Preencha o campo "Seu nome", acima.',okName,b1);
       let b2=null;
       if(!okFile){b2=mkEl('button',{class:'setting-btn'},[t$('Criar arquivo...')]);b2.addEventListener('click',chooseSaveFile);}
-      step(2,'Salve a lista numa pasta compartilhada','Crie o arquivo de salvamento numa pasta do OneDrive (ou outra pasta na nuvem) e compartilhe essa pasta com a pessoa.'+(okFile?' Seu arquivo: '+(fileHandle&&fileHandle.name||'conectado')+'.':''),okFile,b2);
-      step(3,'A pessoa adiciona o seu arquivo','No aplicativo dela: Configurações > Compartilhamento > Adicionar uma lista, escolhendo o seu arquivo. Para ver a lista dela, faça o mesmo com o arquivo dela.',false,null);
+      step(2,'Salve a lista em uma pasta compartilhada','Crie o arquivo de salvamento em uma pasta do OneDrive (ou de outro serviço de armazenamento em nuvem) e compartilhe essa pasta com a outra pessoa.'+(okFile?' Seu arquivo: '+(fileHandle&&fileHandle.name||'conectado')+'.':''),okFile,b2);
+      step(3,'A outra pessoa adiciona o seu arquivo','No aplicativo da outra pessoa, acesse Configurações > Compartilhamento > Adicionar uma lista e selecione o seu arquivo. Para visualizar a lista dessa pessoa, faça o mesmo com o arquivo dela.',false,null);
     });
     addGroup('Listas de outras pessoas');
-    if(!others.length)addInfo('Nenhuma lista adicionada','Depois de adicionar, abra pelo botão de pessoas na barra do topo. A lista aparece ao lado da sua, e dá para arrastar tarefas entre as duas.');
+    if(!others.length)addInfo('Nenhuma lista adicionada','Após adicionar uma lista, abra-a pelo botão de pessoas na barra superior. Ela será exibida ao lado da sua, e será possível arrastar tarefas entre as duas.');
     others.forEach(o=>{
       const st=otherState[o.id];
       const cur=viewing&&viewing.id===o.id;
@@ -1181,7 +1202,7 @@ function buildSettingsBody(tab){
     } else if(IS_WEB){
       addInfo('Instalar o aplicativo','Clique no ícone de instalação na barra de endereço do Chrome ou acesse ⋮ > Transmitir, salvar e compartilhar > Instalar página como app. Se já estiver instalado, abra pelo menu Iniciar.');
     } else {
-      addBtn('Abrir o aplicativo','Recomendado para o uso diário: é no aplicativo que ficam suas tarefas e que as atualizações são recebidas.','Abrir',()=>{window.open(APP_URL,'_blank');});
+      addBtn('Abrir o aplicativo','Recomendado para o uso diário: as tarefas ficam no aplicativo, que também recebe as atualizações.','Abrir',()=>{window.open(APP_URL,'_blank');});
     }
     // Atualizações: fechado mostra a versão atual; aberto mostra o histórico, uma versão por vez
     const cl=mkEl('div',{class:'shortcuts changelog'+(changelogOpen?' open':'')});
@@ -1220,7 +1241,7 @@ function buildSettingsBody(tab){
       try{await navigator.clipboard.writeText(APP_URL);copyBtn.textContent='Copiado';setTimeout(()=>{copyBtn.textContent='Copiar endereço';},1600);}
       catch(e){prompt('Copie o endereço (Ctrl+C):',APP_URL);}
     });
-    const shareLeft=leftOf('Endereço do aplicativo','Qualquer pessoa pode instalar o aplicativo por este endereço. Cada instalação começa com uma lista própria e vazia. Para ver a lista de outra pessoa, use a aba Compartilhamento.');
+    const shareLeft=leftOf('Endereço do aplicativo','Qualquer pessoa pode instalar o aplicativo por este endereço. Cada instalação começa com uma lista própria, sem tarefas. Para visualizar a lista de outra pessoa, utilize a aba Compartilhamento.');
     shareLeft.appendChild(mkEl('div',{class:'url-chip'},[t$(APP_URL)]));
     row(shareLeft,copyBtn);
   }
@@ -1390,7 +1411,7 @@ function renderSection(section){
   if(!visTasks.length){
     let msg='Sem tarefas';
     if(section.tasks.length){
-      if(cfg.focus&&section.tasks.some(t=>t.done&&!t.hidden))msg='Tudo concluído por aqui';
+      if(cfg.focus&&section.tasks.some(t=>t.done&&!t.hidden))msg='Todas as tarefas foram concluídas';
       else if(hiddenTasks.length)msg='Nenhuma tarefa visível';
     }
     taskList.appendChild(mkEl('div',{class:'empty-hint'},[t$(msg)]));
@@ -1408,7 +1429,7 @@ function renderSection(section){
     fBtn.addEventListener('click',()=>{section.showHidden=!open;if(!open)fx.hiddenList=section.id;save();render();});
     sEl.appendChild(mkEl('div',{class:'hidden-footer'},[fBtn]));
     if(open){
-      const showAll=mkEl('button',{class:'hl-btn',title:'Volta todas para a lista'},[t$('Mostrar todas')]);
+      const showAll=mkEl('button',{class:'hl-btn',title:'Reexibe todas as tarefas ocultas'},[t$('Mostrar todas')]);
       showAll.addEventListener('click',()=>{
         snap('Ocultas mostradas: '+q(section.title));const ids=new Set();
         section.tasks.forEach(t=>{if(t.hidden){t.hidden=false;ids.add(t.id);}});
@@ -1430,7 +1451,8 @@ function renderSection(section){
 
   {
     const addRow=mkEl('div',{class:'add-task-row'});
-    const inp=mkEl('input',{class:'add-task-input',type:'text',placeholder:'+ Nova tarefa...'});
+    const secRep=sectionRepeat(section.id);
+    const inp=mkEl('input',{class:'add-task-input',type:'text',placeholder:'+ Nova tarefa'+(secRep?' ('+{diaria:'repete todos os dias',semanal:'repete toda semana',mensal:'repete todo mês'}[secRep]+')':'')+'...'});
 
     // 2.0: linha de detalhes (data, prioridade, repetição) acima do campo de nova tarefa
     const d=getDraft(section.id);
@@ -1440,7 +1462,7 @@ function renderSection(section){
     ['','baixa','media','alta'].forEach(p=>dPrio.appendChild(mkEl('option',{value:p},[t$(PRIO_LABEL[p])])));
     const dRep=mkEl('select',{class:'repeat-select',title:'Repetição'});
     [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>dRep.appendChild(mkEl('option',{value:v},[t$(l)])));
-    const dUntil=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});
+    const dUntil=mkEl('input',{type:'date',class:'repeat-date-input',title:'Nesta data, a tarefa volta a ficar pendente'});
     const dClear=mkEl('button',{class:'draft-clear',title:'Limpar detalhes'},[t$('limpar')]);
     const syncDraftControls=()=>{
       dDate.value=d.date;dPrio.value=d.priority;dRep.value=d.repeat;dUntil.value=d.repeatUntil;
@@ -1570,7 +1592,7 @@ function renderTask(task,section){
   const ol=originLabel(task);
   const originTag=ol?mkEl('span',{class:'origin-tag',title:ol.title},[t$(ol.text)]):null;
   const inTransit=SHARING_ENABLED&&mail.outbox.some(op=>op.type==='take'&&op.newId===task.id);
-  const transitTag=inTransit?mkEl('span',{class:'transit-tag',title:'Sai da outra lista quando o aplicativo da outra pessoa confirmar'},[t$('a caminho')]):null;
+  const transitTag=inTransit?mkEl('span',{class:'transit-tag',title:'Será removida da outra lista após a confirmação do outro aplicativo'},[t$('a caminho')]):null;
   if(inTransit)taskEl.classList.add('in-transit');
   // Comentário: abre pelo "..." ou clicando na prévia
   const openNote=()=>{
@@ -1584,7 +1606,7 @@ function renderTask(task,section){
   hideBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${task.hidden?ICO.eyeOpen:ICO.eyeClosed}</svg>`;
   hideBtn.addEventListener('click',()=>{
     const id=task.id;
-    if(task.hidden){snap('Tarefa voltou para a lista: '+q(task.text));task.hidden=false;if(!section.tasks.some(t=>t.hidden))section.showHidden=false;fx.task=id;save();render();return;}
+    if(task.hidden){snap('Tarefa reexibida: '+q(task.text));task.hidden=false;if(!section.tasks.some(t=>t.hidden))section.showHidden=false;fx.task=id;save();render();return;}
     animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap('Tarefa ocultada: '+q(f.task.text));f.task.hidden=true;fx.flip=true;save();render();});
   });
   const delBtn=mkEl('button',{class:'task-del-btn del-btn',title:'Excluir'},[t$('✕')]);
@@ -1607,9 +1629,9 @@ function renderTask(task,section){
       const v=ta.value.trim();
       if(mode==='delete'){
         const had=!!task.note;
-        if(had){snap('Comentário apagado: '+q(task.text));task.note='';}
+        if(had){snap('Comentário excluído: '+q(task.text));task.note='';}
         task.noteOpen=false;taskEl.draggable=true;save();render();
-        if(had)flashUndo('Comentário apagado');
+        if(had)flashUndo('Comentário excluído');
         return;
       }
       if(mode==='save'&&v!==(task.note||'')){snap((task.note?'Comentário editado: ':'Comentário adicionado: ')+q(task.text));task.note=v;}
@@ -1625,10 +1647,10 @@ function renderTask(task,section){
       if(e.key==='Escape'){e.preventDefault();closeNote('cancel');}
       else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeNote('save');}
     });
-    const xBtn=mkEl('button',{class:'note-close',title:'Apagar comentário'},[t$('✕')]);
+    const xBtn=mkEl('button',{class:'note-close',title:'Excluir comentário'},[t$('✕')]);
     xBtn.addEventListener('mousedown',e=>e.preventDefault()); // não tira o foco antes do clique
     xBtn.addEventListener('click',e=>{e.stopPropagation();closeNote('delete');});
-    taskEl.appendChild(mkEl('div',{class:'task-note-wrap'+(fx.note===task.id?' fx-in':'')},[ta,xBtn,mkEl('div',{class:'task-note-hint'},[t$('Clicar fora ou Ctrl+Enter: salva · Esc: cancela · ✕: apaga o comentário')])]));
+    taskEl.appendChild(mkEl('div',{class:'task-note-wrap'+(fx.note===task.id?' fx-in':'')},[ta,xBtn,mkEl('div',{class:'task-note-hint'},[t$('Clicar fora ou Ctrl+Enter: salva · Esc: cancela · ✕: exclui o comentário')])]));
   } else if(task.note){
     const pv=mkEl('div',{class:'task-note-preview'+(cfg.noteFull?' full':''),title:cfg.noteFull?'Clique para editar':task.note},[t$(cfg.noteFull?task.note:task.note.split('\n')[0])]);
     pv.addEventListener('click',openNote);
@@ -1646,7 +1668,7 @@ function renderTask(task,section){
   [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>{const o=mkEl('option',{value:v},[t$(l)]);if(task.repeat===v)o.selected=true;repeatSelect.appendChild(o);});
   repeatSelect.addEventListener('change',()=>{snap('Repetição alterada: '+q(task.text));task.repeat=repeatSelect.value;if(task.repeat!=='data')task.repeatUntil='';task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';save();render();});
   const metaCh=[dateInput,prioSelect,repeatSelect];
-  if(task.repeat==='data'){const rd=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});rd.value=task.repeatUntil||'';rd.addEventListener('change',()=>{snap('Repetição alterada: '+q(task.text));task.repeatUntil=rd.value;save();render();});metaCh.push(rd);}
+  if(task.repeat==='data'){const rd=mkEl('input',{type:'date',class:'repeat-date-input',title:'Nesta data, a tarefa volta a ficar pendente'});rd.value=task.repeatUntil||'';rd.addEventListener('change',()=>{snap('Repetição alterada: '+q(task.text));task.repeatUntil=rd.value;save();render();});metaCh.push(rd);}
   {
     const noteMeta=mkEl('button',{class:'meta-action-btn',title:task.note?'Editar o comentário':'Adicionar um comentário'},[t$(task.note?'💬 Editar comentário':'💬 Comentário')]);
     noteMeta.addEventListener('click',e=>{e.stopPropagation();if(!task.noteOpen)openNote();});
@@ -1795,6 +1817,14 @@ function openSectionMenu(e,section){
   add('✏ Editar título',()=>{const t=document.querySelector('.section[data-id="'+section.id+'"] .section-title');closeMenus();if(t){t.focus();document.execCommand('selectAll',false,null);}});
   add('🎨 Mudar cor',ev=>openColorMenu(ev,section));
   menu.appendChild(mkEl('hr'));
+  menu.appendChild(mkEl('div',{class:'menu-title'},[t$('Repetição das novas tarefas')]));
+  [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal']].forEach(([v,l])=>{
+    const cur=(REPEAT_OK.includes(section.repeat)?section.repeat:'')===v;
+    const b=mkEl('button',{class:cur?'menu-current':''},[t$((cur?'✓ ':'')+l)]);
+    b.addEventListener('click',()=>{closeMenus();if(cur)return;snap('Repetição padrão da seção alterada: '+q(section.title));if(v)section.repeat=v;else delete section.repeat;save();render();});
+    menu.appendChild(b);
+  });
+  menu.appendChild(mkEl('hr'));
   add('🗑 Excluir seção',()=>{closeMenus();if(confirm('Excluir esta seção?')){snap('Seção excluída: '+q(section.title));data.sections=data.sections.filter(s=>s.id!==section.id);save();render();}});
   document.body.appendChild(menu);
 }
@@ -1820,7 +1850,7 @@ async function idbDel(k){const db=await idbOpen();return new Promise((res,rej)=>
 
 function fileActive(){return !!fileHandle&&filePerm==='granted'&&!fileError;}
 function fileStatusLabel(){
-  if(!fileHandle)return 'Desativado: as tarefas estão guardadas apenas no Chrome.';
+  if(!fileHandle)return 'Desativado: as tarefas estão armazenadas apenas no Chrome.';
   const n='"'+fileHandle.name+'"';
   if(filePerm!=='granted')return 'Aguardando permissão para salvar em '+n+'. O Chrome pede autorização novamente sempre que o aplicativo é reaberto.';
   if(fileError)return 'Erro ao salvar em '+n+': '+fileError;
@@ -1870,7 +1900,7 @@ async function syncAfterConnect(){
   if(loadedFromDefaults){
     try{
       const p=JSON.parse(await (await fileHandle.getFile()).text());
-      if(p&&Array.isArray(p.sections)&&confirm('As tarefas deste navegador estão vazias, mas o arquivo de salvamento tem '+p.sections.length+' seção(ões).\n\nOK: carregar as tarefas do arquivo.\nCancelar: manter a lista atual (o arquivo será substituído por ela).')){
+      if(p&&Array.isArray(p.sections)&&confirm('As tarefas deste navegador estão vazias, mas o arquivo de salvamento tem '+p.sections.length+' seção(ões).\n\nOK: carregar as tarefas do arquivo.\nCancelar: manter a lista atual (o conteúdo do arquivo será substituído).')){
         snap('Tarefas carregadas do arquivo');adoptFileContent(p,true);save();render();flashMessage('Tarefas carregadas do arquivo');return;
       }
     }catch(e){}
@@ -1904,7 +1934,7 @@ async function openExistingFile(){
   fileHandle=h;filePerm=perm;fileError='';lastFileSave=0;
   try{await idbSet('fileHandle',h);}catch(e){}
   snap('Arquivo de salvamento carregado');adoptFileContent(p,true);save();render();
-  flashMessage(perm==='granted'?'Arquivo carregado e conectado':'Arquivo carregado. Clique em Reconectar para salvar nele');
+  flashMessage(perm==='granted'?'Arquivo carregado e conectado':'Arquivo carregado. Clique em Reconectar para habilitar o salvamento nele');
 }
 async function reconnectFile(){
   if(!fileHandle)return;
@@ -2032,7 +2062,7 @@ function othersBtnClick(ev){
   });
   if(others.length){
     const chk=mkEl('button',{},[t$('Conferir agora')]);
-    chk.title='Lê as listas compartilhadas e recebe as tarefas que estiverem a caminho';
+    chk.title='Lê as listas compartilhadas e recebe as tarefas pendentes de entrega';
     chk.addEventListener('click',()=>{closeMenus();pollOthers(true).then(()=>flashMessage('Listas conferidas'));});
     menu.appendChild(chk);
   }
@@ -2054,7 +2084,7 @@ async function addOther(){
   const st=p.settings&&typeof p.settings==='object'?p.settings:{};
   if(st.ownerId&&st.ownerId===myId()){alert('Este arquivo é uma cópia da sua própria lista.');return;}
   if(st.ownerId&&others.some(o=>o.ownerId===st.ownerId)){alert('A lista desta pessoa já foi adicionada.');return;}
-  const nm=((prompt('De quem é esta lista? (o nome aparece no botão)',String(st.ownerName||'').trim().slice(0,40))||'').trim()).slice(0,40);
+  const nm=((prompt('Informe o nome do responsável por esta lista (exibido no menu de listas compartilhadas):',String(st.ownerName||'').trim().slice(0,40))||'').trim()).slice(0,40);
   if(!nm)return;
   const o={id:uid(),name:nm,handle:h,ownerId:st.ownerId||''};
   others.push(o);
@@ -2077,7 +2107,7 @@ function cancelOpsTo(ownerId){
 async function removeOther(id){
   const o=others.find(x=>x.id===id);if(!o)return;
   const pend=o.ownerId?mail.outbox.filter(op=>op.to===o.ownerId).length:0;
-  if(!confirm('Remover a lista de '+otherName(o)+' daqui? O arquivo dela não é apagado.'+(pend?'\n\n'+(pend===1?'Há 1 tarefa a caminho':'Há '+pend+' tarefas a caminho')+' entre vocês: as enviadas voltam para a sua lista e as retiradas saem dela.':'')))return;
+  if(!confirm('Remover a lista de '+otherName(o)+'? O arquivo original não será excluído.'+(pend?'\n\n'+(pend===1?'Há 1 tarefa a caminho':'Há '+pend+' tarefas a caminho')+': as tarefas enviadas retornarão para a sua lista e as tarefas trazidas serão removidas dela.':'')))return;
   if(pend)cancelOpsTo(o.ownerId);
   others=others.filter(x=>x.id!==id);delete otherState[id];
   if(viewing&&viewing.id===id)stopViewing();
@@ -2172,7 +2202,7 @@ function applyIncoming(op,who){
     if(findTask(t.id))t.id=uid();
     mutateEverywhere(d=>insertTaskInto(d,cloneTask(t),op.sectionId,op.index));
     fx.task=t.id;
-    return{ok:true,changed:true,msg:who+' enviou: '+q(t.text)};
+    return{ok:true,changed:true,msg:who+' enviou a tarefa: '+q(t.text)};
   }
   if(op.type==='take'){
     const f=findTask(String(op.taskId||''));
@@ -2182,15 +2212,15 @@ function applyIncoming(op,who){
     const txt=f.task.text;
     mutateEverywhere(d=>removeTaskFrom(d,f.task.id));
     fx.flip=true;
-    return{ok:true,changed:true,msg:who+' levou: '+q(txt)};
+    return{ok:true,changed:true,msg:who+' trouxe para a própria lista: '+q(txt)};
   }
   return{ok:false};
 }
 function canExchange(o){
   const st=otherState[o.id];
-  if(!st||!st.data||st.error||st.needPerm){flashMessage('Ainda não deu para ler a lista de '+otherName(o));return false;}
-  if(!st.settings.ownerId){flashMessage('A lista de '+otherName(o)+' é de uma versão antiga do aplicativo: dá só para ver');return false;}
-  if(!fileActive()){flashMessage('Para trocar tarefas, conecte o seu arquivo de salvamento (Configurações > Salvamento)');return false;}
+  if(!st||!st.data||st.error||st.needPerm){flashMessage('Ainda não foi possível ler a lista de '+otherName(o));return false;}
+  if(!st.settings.ownerId){flashMessage('A lista de '+otherName(o)+' é de uma versão anterior do aplicativo e está disponível apenas para visualização');return false;}
+  if(!fileActive()){flashMessage('Para trocar tarefas, conecte o seu arquivo de salvamento (Configurações > Salvamento).');return false;}
   return true;
 }
 // Arrastei uma tarefa minha para a lista da outra pessoa
@@ -2199,13 +2229,13 @@ function giveTask(taskId,o,sectionId,index){
   const st=otherState[o.id];
   if(st.settings.shareReceive===false){flashMessage(otherName(o)+' não está recebendo tarefas');return;}
   const f=findTask(taskId);if(!f)return;
-  if(transitIds().has(taskId)){flashMessage('Esta tarefa ainda está a caminho. Espere a confirmação');return;}
+  if(transitIds().has(taskId)){flashMessage('Esta tarefa ainda está a caminho. Aguarde a confirmação.');return;}
   const t=cloneTask(f.task);delete t.noteOpen;delete t.metaOpen;delete t.open;
   const fromSectionId=f.section.id;
   mutateEverywhere(d=>removeTaskFrom(d,taskId));
   mail.outbox.push({id:uid()+uid(),type:'give',from:myId(),fromName:myName(),to:st.settings.ownerId,task:t,sectionId,index,fromSectionId,at:Date.now()});
   saveMail();fx.flip=true;save();render();renderView();
-  showIndicator('Enviada para '+otherName(o)+'. Ela recebe quando o aplicativo dela ler o seu arquivo.',3500);
+  showIndicator('Enviada para '+otherName(o)+'. A tarefa será recebida quando o aplicativo da outra pessoa ler o seu arquivo.',3500);
 }
 // Arrastei uma tarefa da lista da outra pessoa para a minha
 function takeTask(o,task,sectionId,index){
@@ -2213,7 +2243,7 @@ function takeTask(o,task,sectionId,index){
   const st=otherState[o.id];
   const me=myId();
   const mine=task.origin&&task.origin.kind==='sent'&&task.origin.byId===me;
-  if(st.settings.shareAllowTake!==true&&!mine){flashMessage(otherName(o)+' não permite retirar tarefas da lista dela');return;}
+  if(st.settings.shareAllowTake!==true&&!mine){flashMessage(otherName(o)+' não permite que tarefas sejam retiradas da lista');return;}
   if(mail.outbox.some(op=>op.type==='take'&&op.to===st.settings.ownerId&&op.taskId===task.id))return;
   const t=sanitizeTask(task);
   if(mine)delete t.origin;   // a tarefa era minha e voltou
@@ -2223,13 +2253,13 @@ function takeTask(o,task,sectionId,index){
   mutateEverywhere(d=>insertTaskInto(d,cloneTask(t),sectionId,index));
   mail.outbox.push({id:uid()+uid(),type:'take',from:me,fromName:myName(),to:st.settings.ownerId,taskId:theirId,newId:t.id,at:Date.now()});
   saveMail();fx.task=t.id;save();render();renderView();
-  showIndicator((mine?'Tarefa trazida de volta':'Tarefa trazida da lista de '+otherName(o))+'. Sai de lá quando o aplicativo dela confirmar.',3500);
+  showIndicator((mine?'Tarefa trazida de volta':'Tarefa trazida da lista de '+otherName(o))+'. Ela será removida da outra lista após a confirmação do outro aplicativo.',3500);
 }
 
 function updateViewStamp(){
   const el=document.getElementById('obSub');if(!el||!viewing)return;
   const st=otherState[viewing.id];
-  if(st&&st.data&&!st.error&&!st.needPerm)el.textContent='Salva por ela às '+hhmm(st.fileTime)+' · conferida às '+hhmm(st.at);
+  if(st&&st.data&&!st.error&&!st.needPerm)el.textContent='Última gravação às '+hhmm(st.fileTime)+' · conferida às '+hhmm(st.at);
 }
 function renderView(){
   document.documentElement.classList.toggle('viewing-other',!!viewing);
@@ -2246,15 +2276,15 @@ function renderView(){
   const bar=mkEl('div',{class:'other-banner'},[mkEl('span',{class:'ob-title'},[t$('Lista de '+otherName(o))]),sub]);
   const btns=mkEl('div',{class:'ob-btns'});
   if(st.needPerm){
-    sub.textContent='O Chrome precisa da sua permissão para ler o arquivo.';
+    sub.textContent='O Chrome solicita a sua permissão para ler o arquivo.';
     const ok=mkEl('button',{class:'setting-btn'},[t$('Permitir')]);ok.addEventListener('click',()=>readOther(o,true));btns.appendChild(ok);
   } else if(st.error){
-    sub.classList.add('err');sub.textContent='Não deu para ler a lista: '+st.error;
-    const again=mkEl('button',{class:'setting-btn'},[t$('Tentar de novo')]);again.addEventListener('click',()=>readOther(o,true));btns.appendChild(again);
+    sub.classList.add('err');sub.textContent='Não foi possível ler a lista: '+st.error;
+    const again=mkEl('button',{class:'setting-btn'},[t$('Tentar novamente')]);again.addEventListener('click',()=>readOther(o,true));btns.appendChild(again);
   } else if(!st.data){
     sub.textContent='Carregando...';
   } else {
-    const upd=mkEl('button',{class:'setting-btn',title:'Ler o arquivo de novo agora'},[t$('Atualizar')]);upd.addEventListener('click',()=>readOther(o,true));btns.appendChild(upd);
+    const upd=mkEl('button',{class:'setting-btn',title:'Ler o arquivo novamente'},[t$('Atualizar')]);upd.addEventListener('click',()=>readOther(o,true));btns.appendChild(upd);
   }
   const close=mkEl('button',{class:'setting-btn',title:'Fechar a lista ao lado'},[t$('✕')]);
   close.addEventListener('click',stopViewing);btns.appendChild(close);
@@ -2264,8 +2294,8 @@ function renderView(){
     updateViewStamp();
     const s=st.settings||{};
     const old=!s.ownerId;
-    const rules=old?'Lista de uma versão antiga do aplicativo: dá só para ver.'
-      :'Arraste tarefas entre as listas. '+(s.shareReceive===false?'Ela não está recebendo tarefas.':'Ela recebe tarefas.')+' '+(s.shareAllowTake===true?'Você pode trazer tarefas dela.':'Você só pode trazer de volta as que enviou.');
+    const rules=old?'Lista de uma versão anterior do aplicativo: disponível apenas para visualização.'
+      :'Arraste tarefas entre as listas. '+(s.shareReceive===false?'Esta lista não está recebendo tarefas.':'Esta lista recebe tarefas.')+' '+(s.shareAllowTake===true?'Você pode trazer tarefas desta lista.':'Você pode trazer de volta apenas as tarefas que enviou.');
     pane.appendChild(mkEl('div',{class:'ob-rules'},[t$(rules)]));
     pane.appendChild(renderOtherGrid(o,st));
   }
@@ -2297,7 +2327,7 @@ function renderOtherGrid(o,st){
     const list=mkEl('div',{class:'task-list'});
     const secId=String(sec.id||'');
     const mineHere=giving.filter(op=>op.sectionId===secId||(!secs.some(x=>String(x.id)===op.sectionId)&&si===0));
-    if(!shown.length&&!mineHere.length)list.appendChild(mkEl('div',{class:'empty-hint'},[t$(all.length&&cfg.focus?'Tudo concluído por aqui':'Sem tarefas')]));
+    if(!shown.length&&!mineHere.length)list.appendChild(mkEl('div',{class:'empty-hint'},[t$(all.length&&cfg.focus?'Todas as tarefas foram concluídas':'Sem tarefas')]));
     shown.forEach(t=>list.appendChild(renderReadTask(t,o,me,s)));
     mineHere.forEach(op=>{
       const el=renderReadTask(op.task,o,me,s,true);
@@ -2331,7 +2361,7 @@ function renderReadTask(t,o,me,s,inTransit){
   const mine=t.origin&&t.origin.kind==='sent'&&t.origin.byId===me;
   const canTake=!inTransit&&!!(s&&s.ownerId)&&(s.shareAllowTake===true||mine);
   const el=mkEl('div',{class:'task'+prio+(inTransit?' in-transit':'')+(canTake?' can-take':'')});
-  if(inTransit)el.title='A caminho: chega quando o aplicativo de '+otherName(o)+' ler o seu arquivo';
+  if(inTransit)el.title='A caminho: será entregue quando o aplicativo de '+otherName(o)+' ler o seu arquivo';
   if(canTake){
     el.draggable=true;
     el.addEventListener('dragstart',e=>{
@@ -2399,7 +2429,7 @@ function showLaunchNotice(force){
       mkEl('div',{class:'launch-title'},[t$('Controle de Tarefas '+APP_VERSION)]),
       mkEl('div',{class:'launch-sub'},[t$(entry.title+' · '+entry.when)])
     ])]),
-    mkEl('div',{class:'launch-lead'},[t$('A versão '+APP_VERSION+' está oficialmente no ar. Estas são as novidades:')]),
+    mkEl('div',{class:'launch-lead'},[t$('A versão '+APP_VERSION+' já está disponível. Estas são as novidades:')]),
     mkEl('ul',{class:'launch-list'},entry.items.map(x=>mkEl('li',{},[t$(x)]))),
     mkEl('div',{class:'launch-foot'},[mkEl('span',{},[t$('O histórico completo fica em Configurações > Aplicativo > Atualizações.')]),ok])
   ]);
