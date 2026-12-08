@@ -501,6 +501,7 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 
 <script>
 const APP_VERSION='2.1';
+const NOTICE_ID='2.1-r2'; // muda quando o aviso da versão deve aparecer de novo para todos
 const SHARING_ENABLED=true; // compartilhamento de listas (2.1)
 const APP_URL='https://controle-tarefas.github.io/controle-de-tarefas/';
 const DEFAULT_TITLE='LISTA DE CONTROLE DE TAREFAS';
@@ -2414,11 +2415,11 @@ function renderReadTask(t,o,me,s,inTransit){
 // ===== Aviso de lançamento: aparece uma vez por versão =====
 function showLaunchNotice(force){
   let seen='';try{seen=localStorage.getItem('controleTarefasSeenVersion')||'';}catch(e){}
-  if(!force&&seen===APP_VERSION)return;
+  if(!force&&seen===NOTICE_ID)return;
   const entry=CHANGELOG.find(c=>c.v===APP_VERSION);if(!entry)return;
   if(document.querySelector('.launch-overlay'))return;
   const close=()=>{
-    try{localStorage.setItem('controleTarefasSeenVersion',APP_VERSION);}catch(e){}
+    try{localStorage.setItem('controleTarefasSeenVersion',NOTICE_ID);}catch(e){}
     if(animOff()){ov.remove();return;}
     ov.classList.add('closing');setTimeout(()=>ov.remove(),200);
   };
