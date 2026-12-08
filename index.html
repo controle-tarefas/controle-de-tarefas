@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Controle de Tarefas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234a8af0'/%3E%3Cstop offset='1' stop-color='%231a4fb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url%28%23g%29'/%3E%3Crect x='14' y='10' width='36' height='46' rx='6' fill='%23fff'/%3E%3Cpath d='M21 33l7 7 15-16' fill='none' stroke='%2343a047' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- Versão 2.0 -->
+<style>
+:root {
+  --bg:#1e1e1e; --bg2:#252525; --bg3:#2b2b2b;
+  --border:#3a3a3a; --text:#e8e8e8; --text-dim:#999;
+  --accent:#4caf50; --topbar:#2d6cdf;
+  --font-size:13px;
+  /* density vars */
+  --d-sec-pad:8px 12px 6px 12px;
+  --d-task-pad:7px 8px 7px 11px;
+  --d-task-gap:6px;
+  --d-list-pad:6px 8px;
+  --d-sub-gap:3px;
+  --d-add-pad:6px 8px;
+  --d-cfg-pad:7px 0;
+}
+:root.purple { --bg:#17111f; --bg2:#1f1630; --bg3:#271c3b; --border:#3b2c55; --text:#eee8fa; --text-dim:#a99bc6; --accent:#a78bfa; --topbar:#6d28d9; }
+/* Tema roxo: brilho suave e raiozinhos bem apagados no fundo */
+:root.purple body { background:radial-gradient(1200px 600px at 15% -10%, rgba(139,92,246,0.18), transparent 60%), radial-gradient(900px 500px at 110% 110%, rgba(217,70,239,0.12), transparent 60%), var(--bg); background-attachment:fixed; }
+:root.purple body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg transform='translate%2840 30%29 rotate%2812%29 scale%281.0%29' opacity='0.9'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28250 70%29 rotate%28-18%29 scale%280.6%29' opacity='0.6'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28340 230%29 rotate%288%29 scale%281.2%29' opacity='0.8'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28120 250%29 rotate%28-10%29 scale%280.7%29' opacity='0.55'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28210 360%29 rotate%2820%29 scale%280.9%29' opacity='0.7'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%2820 340%29 rotate%28-25%29 scale%280.5%29' opacity='0.5'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28380 20%29 rotate%2815%29 scale%280.45%29' opacity='0.5'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3C/svg%3E"); background-size:420px 420px; opacity:0.07; animation:boltGlow 7s ease-in-out infinite; }
+@keyframes boltGlow { 0%,100% { opacity:0.06; } 50% { opacity:0.11; } }
+:root.purple.no-anim body::before { animation:none; }
+:root.purple .container { position:relative; z-index:1; }
+:root.purple .topbar { background:linear-gradient(90deg,#5b21b6,#7c3aed 55%,#a21caf); }
+:root.purple .section { background:rgba(31,22,48,0.9); }
+:root.purple .grid { box-shadow:0 0 0 1px rgba(167,139,250,0.08), 0 8px 30px rgba(76,29,149,0.25); }
+:root.purple .add-task-input:focus { box-shadow:0 0 0 2px rgba(167,139,250,0.2); }
+:root.purple .drop-slot { background:rgba(167,139,250,0.15); }
+:root.purple .focus-pill { background:#7c3aed; }
+:root.light { --bg:#f0f0f0; --bg2:#fff; --bg3:#f7f7f7; --border:#d0d0d0; --text:#1a1a1a; --text-dim:#666; --accent:#2e7d32; --topbar:#1a56c4; }
+/* density: compact */
+:root.density-compact {
+  --d-sec-pad:5px 10px 4px 10px;
+  --d-task-pad:4px 6px 4px 9px;
+  --d-task-gap:3px;
+  --d-list-pad:4px 6px;
+  --d-sub-gap:2px;
+  --d-add-pad:4px 6px;
+  --d-cfg-pad:5px 0;
+}
+/* density: ultra */
+:root.density-ultra {
+  --d-sec-pad:3px 8px 3px 8px;
+  --d-task-pad:2px 4px 2px 7px;
+  --d-task-gap:2px;
+  --d-list-pad:3px 5px;
+  --d-sub-gap:1px;
+  --d-add-pad:3px 5px;
+  --d-cfg-pad:3px 0;
+}
+/* Modo foco: só o essencial. Concluídas e ocultas somem; os botões das tarefas aparecem ao passar o mouse */
+:root.focus .section-move-controls,
+:root.focus .s-ctrl.sort,
+:root.focus .s-ctrl.pin-btn,
+:root.focus .color-dot,
+:root.focus .icon-btn.del-section,
+:root.focus .section-desc,
+:root.focus .add-section-btn,
+:root.focus .hidden-footer,
+:root.focus .hidden-list { display:none !important; }
+:root.focus .task .task-btn,
+:root.focus .task .task-del-btn { opacity:0; pointer-events:none; transition:opacity 0.15s ease; }
+:root.focus .task:hover .task-btn,
+:root.focus .task:hover .task-del-btn,
+:root.focus .task:focus-within .task-btn,
+:root.focus .task:focus-within .task-del-btn { opacity:1; pointer-events:auto; }
+.focus-pill { display:none; font-size:10px; font-weight:700; letter-spacing:0.6px; color:#fff; background:var(--topbar); border-radius:10px; padding:2px 8px; margin-left:10px; vertical-align:middle; }
+:root.focus .focus-pill { display:inline-block; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100vh; font-size:var(--font-size); }
+.topbar { background:var(--topbar); height:36px; display:flex; align-items:center; padding:0 12px; gap:8px; position:sticky; top:0; z-index:50; box-shadow:0 1px 6px rgba(0,0,0,0.25); }
+.topbar-btn { background:rgba(255,255,255,0.15); border:none; color:white; width:26px; height:26px; border-radius:4px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.topbar-btn:hover { background:rgba(255,255,255,0.3); }
+.topbar-btn.active { background:rgba(255,255,255,0.35); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.5); }
+.topbar .title { color:white; font-weight:600; margin-right:auto; font-size:14px; }
+.topbar .title .ver { font-size:10px; font-weight:600; opacity:0.7; margin-left:6px; padding:1px 5px; border-radius:8px; background:rgba(255,255,255,0.15); vertical-align:middle; }
+.container { padding:16px; max-width:1600px; margin:0 auto; }
+.main-title-row { display:flex; align-items:center; margin:4px 0 16px 4px; }
+h1.main-title { font-size:20px; outline:none; }
+h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
+.grid { display:grid; grid-template-columns:repeat(var(--cols,2),1fr); gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+/* Section */
+.section { border:1px solid var(--border); background:var(--bg2); min-height:120px; display:flex; flex-direction:column; }
+.section.pinned-section { box-shadow:inset 0 0 0 1px #fdd835; }
+.section.section-collapsed { min-height:0; }
+.section.section-collapsed .task-list,
+.section.section-collapsed .add-task-row,
+.section.section-collapsed .hidden-footer,
+.section.section-collapsed .hidden-list { display:none; }
+.section-collapsed-hint { font-size:11px; color:var(--text-dim); padding:5px 14px; border-top:1px dashed var(--border); cursor:pointer; user-select:none; }
+.section-collapsed-hint:hover { color:var(--text); }
+.section-bar-wrap { line-height:0; }
+.section-bar { height:4px; width:100%; }
+.section-header { padding:var(--d-sec-pad); border-bottom:1px solid var(--border); }
+.section-title-row { display:flex; align-items:center; gap:5px; margin-top:5px; flex-wrap:wrap; }
+.section-title { font-weight:700; font-size:calc(var(--font-size) + 2px); flex:1; cursor:text; outline:none; padding:2px 4px; border-radius:3px; min-width:60px; }
+.section-title:focus { background:rgba(128,128,128,0.12); }
+.section-desc { font-size:calc(var(--font-size) - 1px); color:var(--text-dim); margin-top:3px; cursor:text; outline:none; padding:2px 4px; border-radius:3px; min-height:14px; }
+.section-desc:focus { background:rgba(128,128,128,0.12); }
+.section-desc:empty:before { content:"Adicionar descrição..."; color:var(--text-dim); opacity:0.5; }
+.icon-btn { background:none; border:none; color:var(--text-dim); cursor:pointer; width:22px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:13px; padding:0; flex-shrink:0; }
+.icon-btn:hover { background:rgba(128,128,128,0.15); color:var(--text); }
+.color-dot { width:14px; height:14px; border-radius:50%; cursor:pointer; border:1px solid rgba(128,128,128,0.3); flex-shrink:0; }
+.section-move-controls { display:flex; flex-direction:column; gap:2px; flex-shrink:0; }
+.section-move-row { display:flex; gap:2px; }
+.smb { background:none; border:1px solid var(--border); color:var(--text-dim); width:18px; height:18px; border-radius:3px; cursor:pointer; font-size:9px; display:flex; align-items:center; justify-content:center; padding:0; }
+.smb:hover { color:var(--text); border-color:var(--text-dim); }
+.smb:disabled { opacity:0.2; cursor:default; }
+.s-ctrl { background:none; border:1px solid var(--border); color:var(--text-dim); width:20px; height:20px; border-radius:4px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; }
+.s-ctrl:hover { color:var(--text); border-color:var(--text-dim); }
+.s-ctrl.pinned { color:#fdd835; border-color:#fdd835; }
+.s-ctrl.sort:hover { color:var(--accent); border-color:var(--accent); }
+.progress-counter { font-size:11px; color:var(--text-dim); cursor:pointer; padding:2px 5px; border-radius:4px; flex-shrink:0; user-select:none; display:flex; align-items:center; }
+.progress-counter:hover { background:rgba(128,128,128,0.12); color:var(--text); }
+.mini-bar { display:inline-block; width:34px; height:4px; border-radius:2px; background:rgba(128,128,128,0.25); overflow:hidden; margin-left:6px; }
+.mini-fill { display:block; height:100%; border-radius:2px; transition:width 0.35s ease; }
+/* Tasks */
+.task-list { flex:1; padding:var(--d-list-pad); display:flex; flex-direction:column; gap:var(--d-task-gap); min-height:40px; position:relative; }
+.task-list.drag-over { background:rgba(128,128,128,0.06); }
+.task { background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:var(--d-task-pad); cursor:grab; transition:transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease; position:relative; border-left:3px solid transparent; }
+.task:hover { border-top-color:rgba(128,128,128,0.6); border-right-color:rgba(128,128,128,0.6); border-bottom-color:rgba(128,128,128,0.6); box-shadow:0 2px 8px rgba(0,0,0,0.18); }
+.task.prio-alta { border-left-color:#ff5252; }
+.task.prio-media { border-left-color:#ffc94d; }
+.task.prio-baixa { border-left-color:#4caf50; }
+.task.dragging { opacity:0; }
+.task-main-row { display:flex; align-items:flex-start; gap:5px; }
+.task-checkbox { margin-top:2px; cursor:pointer; accent-color:var(--accent); flex-shrink:0; width:16px; height:16px; }
+.task-text { flex:1; font-size:var(--font-size); outline:none; padding:2px 3px; border-radius:3px; word-break:break-word; white-space:pre-wrap; line-height:1.4; background:transparent; color:var(--text); }
+.task-text:focus { background:rgba(128,128,128,0.1); }
+.task-text.done { text-decoration:line-through; color:var(--text-dim); }
+.due-alert { color:#ff4d4d; font-size:12px; margin-left:2px; animation:pulse 1.6s ease-in-out infinite; }
+.due-date-alert { color:#ff8a50; font-size:11px; margin-left:2px; animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+.repeat-icon { color:#7fb8f5; font-size:12px; margin-left:2px; }
+.task-meta-row { display:flex; align-items:center; gap:5px; margin-top:4px; flex-wrap:wrap; padding-left:20px; }
+.task-meta-row.collapsed { display:none; }
+.task-date { background:var(--bg); border:1px solid var(--border); color:var(--text-dim); font-size:11px; border-radius:4px; padding:2px 4px; }
+.task-date.overdue { border-color:#ff4d4d; color:#ff8a8a; }
+.task-priority { font-size:11px; border-radius:4px; padding:2px 5px; border:none; cursor:pointer; font-weight:600; background:var(--bg); color:var(--text-dim); }
+.priority-alta { background:#5c2020 !important; color:#ff8a8a !important; }
+.priority-media { background:#5c4a1a !important; color:#ffd27a !important; }
+.priority-baixa { background:#1f4a2a !important; color:#8fe3a0 !important; }
+.repeat-select { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid var(--border); cursor:pointer; background:var(--bg); color:var(--text-dim); }
+.repeat-select.active-repeat { border-color:#1e88e5; color:#7fb8f5; }
+.repeat-date-input { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid #fb8c00; background:var(--bg); color:#ffc94d; }
+.task-btn { background:none; border:1px solid var(--border); color:var(--text-dim); width:22px; height:22px; border-radius:4px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; }
+.task-btn:hover { color:var(--text); border-color:var(--text-dim); }
+.task-btn.active { color:var(--accent); border-color:var(--accent); }
+.task-del-btn { background:none; border:none; color:var(--text-dim); cursor:pointer; width:20px; height:20px; display:flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; }
+.task-del-btn:hover { color:#ff6b6b; }
+/* Subtasks */
+.subtasks { margin-top:5px; padding-left:20px; border-left:2px solid var(--border); display:none; flex-direction:column; gap:var(--d-sub-gap); }
+.subtasks.open { display:flex; }
+.subtask { display:flex; align-items:flex-start; gap:4px; }
+.subtask input[type=checkbox] { margin-top:2px; accent-color:var(--accent); cursor:pointer; width:14px; height:14px; flex-shrink:0; }
+.subtask .sub-text { flex:1; font-size:calc(var(--font-size) - 1px); outline:none; padding:1px 3px; border-radius:3px; word-break:break-word; background:transparent; color:var(--text); }
+.subtask .sub-text.done { text-decoration:line-through; color:var(--text-dim); }
+.subtask .sub-text:focus { background:rgba(128,128,128,0.1); }
+.sub-del { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:10px; padding:0; }
+.sub-del:hover { color:#ff6b6b; }
+.sub-actions { display:flex; gap:8px; margin-top:3px; }
+.add-subtask-btn { font-size:11px; color:var(--text-dim); background:none; border:none; cursor:pointer; padding:0; }
+.add-subtask-btn:hover { color:var(--accent); }
+/* Add row */
+.add-task-row { padding:var(--d-add-pad); border-top:1px solid var(--border); display:flex; gap:5px; align-items:center; }
+.add-task-input { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:5px 7px; font-size:var(--font-size); outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+.add-task-input:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(76,175,80,0.15); }
+.add-task-send-btn { background:var(--bg); border:1px solid var(--border); color:var(--text-dim); width:28px; height:28px; border-radius:5px; cursor:pointer; font-size:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.add-task-send-btn:hover { color:var(--accent); border-color:var(--accent); }
+/* Ocultas: rodapé de cada seção */
+.hidden-footer { border-top:1px dashed var(--border); padding:3px 8px; }
+.hidden-footer-btn { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:11px; display:flex; align-items:center; gap:5px; padding:3px 4px; border-radius:4px; user-select:none; }
+.hidden-footer-btn:hover { color:var(--text); background:rgba(128,128,128,0.1); }
+.hidden-footer-btn .chev { display:inline-flex; transition:transform 0.2s ease; }
+.hidden-footer-btn.open .chev { transform:rotate(90deg); }
+.hidden-list { padding:2px 8px 8px 8px; display:flex; flex-direction:column; gap:var(--d-task-gap); }
+.hidden-list-head { display:flex; align-items:center; gap:6px; padding:2px 0 2px 2px; }
+.hidden-list-head .hl-title { font-size:11px; color:var(--text-dim); margin-right:auto; }
+.hl-btn { font-size:11px; border-radius:4px; padding:2px 8px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); cursor:pointer; }
+.hl-btn:hover { color:var(--accent); border-color:var(--accent); }
+.hl-btn.danger:hover { color:#ff6b6b; border-color:#ff6b6b; }
+.hidden-list .task { opacity:0.6; }
+.hidden-list .task:hover { opacity:1; }
+:root.no-anim .hidden-footer-btn .chev { transition:none; }
+.add-section-btn { margin-top:10px; width:100%; background:var(--bg2); border:1px dashed var(--border); color:var(--text-dim); padding:9px; border-radius:6px; cursor:pointer; font-size:var(--font-size); }
+.add-section-btn:hover { color:var(--accent); border-color:var(--accent); }
+/* Context menu */
+.context-menu { position:fixed; background:var(--bg2); border:1px solid var(--border); border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,0.3); z-index:1000; min-width:160px; overflow:hidden; animation:menuIn 0.12s ease-out; transform-origin:top left; }
+.context-menu button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--text); padding:8px 12px; font-size:13px; cursor:pointer; }
+.context-menu button:hover { background:rgba(128,128,128,0.12); }
+.context-menu .color-row { display:flex; gap:6px; padding:8px 12px; flex-wrap:wrap; }
+.context-menu .color-swatch { width:18px; height:18px; border-radius:50%; cursor:pointer; border:1px solid rgba(128,128,128,0.3); transition:transform 0.12s ease; }
+.context-menu .color-swatch:hover { transform:scale(1.15); }
+.context-menu hr { border:none; border-top:1px solid var(--border); margin:0; }
+/* Panel */
+/* Settings */
+.settings-panel { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:14px; }
+.settings-panel h2 { font-size:15px; margin:0 0 12px 0; }
+.settings-tabs { display:flex; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.settings-tab { background:none; border:none; color:var(--text-dim); padding:6px 14px; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+.settings-tab:hover { color:var(--text); }
+.settings-tab.active { color:var(--text); border-bottom-color:var(--accent); }
+.setting-row { display:flex; align-items:center; gap:10px; padding:var(--d-cfg-pad); border-bottom:1px solid var(--border); }
+.setting-row:last-child { border-bottom:none; }
+.setting-label { font-size:13px; color:var(--text); }
+.setting-desc { font-size:11px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
+.setting-left { flex:1; }
+.setting-group-title { font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; padding:12px 0 4px 0; border-bottom:1px solid var(--border); }
+.setting-group-title:first-child { padding-top:0; }
+.toggle { position:relative; width:36px; height:20px; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; position:absolute; }
+.toggle-track { position:absolute; inset:0; background:var(--border); border-radius:20px; cursor:pointer; transition:background 0.2s; }
+.toggle input:checked + .toggle-track { background:var(--accent); }
+.toggle-track:before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:white; border-radius:50%; transition:transform 0.2s; }
+.toggle input:checked + .toggle-track:before { transform:translateX(16px); }
+.toggle.disabled-toggle .toggle-track { opacity:0.4; cursor:not-allowed; }
+.setting-select { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; }
+.setting-btn { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; white-space:nowrap; }
+.setting-btn:hover { border-color:var(--accent); color:var(--accent); }
+.setting-btn.danger:hover { border-color:#ff6b6b; color:#ff6b6b; }
+/* Drag */
+.drag-ghost { position:fixed; pointer-events:none; z-index:2000; background:var(--bg3); border:1px solid var(--accent); border-radius:8px; padding:7px 11px; font-size:13px; color:var(--text); box-shadow:0 6px 18px rgba(0,0,0,0.4); opacity:0.95; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; left:0; top:0; will-change:transform; }
+.drop-slot { height:0; border-radius:6px; background:rgba(76,175,80,0.15); border:1.5px dashed var(--accent); margin:0; opacity:0; transition:height 0.15s ease,opacity 0.15s ease,margin 0.15s ease; overflow:hidden; }
+.drop-slot.active { height:38px; opacity:1; margin:2px 0; }
+.empty-hint { color:var(--text-dim); font-size:12px; text-align:center; padding:10px 0; opacity:0.6; }
+.save-indicator { position:fixed; bottom:14px; right:14px; background:var(--topbar); color:white; font-size:12px; padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(6px); transition:opacity 0.3s ease, transform 0.3s ease; pointer-events:none; z-index:999; }
+.save-indicator.show { opacity:1; transform:none; }
+.backup-warning { position:fixed; bottom:14px; left:14px; background:var(--bg2); border:1px solid #fb8c00; color:var(--text); font-size:10px; padding:4px 7px; border-radius:6px; display:flex; align-items:center; gap:5px; z-index:999; }
+.backup-warning button { background:rgba(251,140,0,0.2); border:1px solid #fb8c00; color:#ffc94d; font-size:10px; padding:2px 6px; border-radius:4px; cursor:pointer; }
+.backup-warning .dismiss { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:10px; padding:0; }
+
+/* ===== 2.0: transições suaves (só cor/borda, nada que mexa no layout) ===== */
+.topbar-btn,.icon-btn,.s-ctrl,.smb,.task-btn,.task-del-btn,.add-task-send-btn,.hidden-footer-btn,.hl-btn,
+.add-section-btn,.setting-btn,.progress-counter,.settings-tab,.context-menu button,
+.add-subtask-btn,.sub-del,.section-collapsed-hint {
+  transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.topbar-btn:active,.task-btn:active,.s-ctrl:active,.smb:not(:disabled):active,.add-task-send-btn:active,.icon-btn:active { transform:scale(0.92); }
+/* Animações pontuais: só no elemento que acabou de mudar */
+@keyframes fxIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+@keyframes fxOut { to { opacity:0; transform:translateX(24px); } }
+@keyframes cbPop { 0% { transform:scale(1); } 45% { transform:scale(1.3); } 100% { transform:scale(1); } }
+@keyframes menuIn { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:none; } }
+.fx-in { animation:fxIn 0.28s ease-out; }
+.fx-out { animation:fxOut 0.22s ease-in forwards; pointer-events:none; }
+.fx-done .task-checkbox { animation:cbPop 0.28s ease-out; }
+/* 2.0: comentário da tarefa */
+.task-btn.note-btn { position:relative; }
+.task-btn.note-btn.has-note { color:#7fb8f5; }
+.task-btn.note-btn.has-note::after { content:''; position:absolute; top:2px; right:2px; width:5px; height:5px; border-radius:50%; background:#1e88e5; }
+.task-btn.note-btn.active { color:var(--accent); border-color:var(--accent); }
+.task-btn.note-btn.active::after { display:none; }
+.task-note-preview { margin:3px 0 0 21px; font-size:calc(var(--font-size) - 1.5px); color:var(--text-dim); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; padding:1px 4px; border-left:2px solid #1e88e5; }
+.task-note-preview:hover { color:var(--text); }
+.task-note-wrap { margin:5px 0 0 21px; position:relative; }
+.note-close { position:absolute; top:4px; right:4px; width:20px; height:20px; border:none; border-radius:4px; background:transparent; color:var(--text-dim); cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; transition:background-color 0.15s ease, color 0.15s ease; }
+.note-close:hover { background:rgba(128,128,128,0.18); color:var(--text); }
+.task-note-preview.full { white-space:pre-wrap; overflow:visible; text-overflow:clip; word-break:break-word; }
+.task-note-input { width:100%; min-height:44px; resize:none; overflow:hidden; background:var(--bg); color:var(--text); border:1px solid var(--border); border-left:2px solid #1e88e5; border-radius:4px; padding:5px 28px 5px 7px; font-family:inherit; font-size:calc(var(--font-size) - 1px); line-height:1.4; outline:none; }
+.task-note-input:focus { border-color:#1e88e5; }
+.task-note-hint { font-size:10px; color:var(--text-dim); margin-top:2px; opacity:0.8; }
+/* 2.0: data no cartão */
+.date-chip { font-size:10.5px; line-height:16px; color:var(--text-dim); border:1px solid var(--border); border-radius:10px; padding:0 6px; margin-top:2px; cursor:pointer; flex-shrink:0; white-space:nowrap; user-select:none; transition:color 0.15s ease, border-color 0.15s ease; }
+.date-chip:hover { color:var(--text); border-color:var(--text-dim); }
+.date-chip.overdue { color:#ff8a8a; border-color:#ff4d4d; }
+.date-chip.chip-done { opacity:0.55; }
+/* 2.0: detalhes acima do campo de nova tarefa */
+.add-task-row { flex-wrap:wrap; }
+.add-draft-row { width:100%; display:none; align-items:center; gap:5px; flex-wrap:wrap; padding-bottom:2px; }
+.add-draft-row.open { display:flex; animation:fxIn 0.18s ease-out; }
+.draft-label { font-size:11px; color:var(--text-dim); user-select:none; }
+.draft-clear { font-size:11px; background:none; border:none; color:var(--text-dim); cursor:pointer; padding:0 2px; text-decoration:underline; }
+.draft-clear:hover { color:#ff6b6b; }
+.meta-action-btn { margin-left:auto; font-size:11px; border-radius:4px; padding:2px 7px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); cursor:pointer; transition:color 0.15s ease, border-color 0.15s ease; }
+.meta-action-btn:hover { color:var(--accent); border-color:var(--accent); }
+/* 2.0: aviso com "Desfazer" */
+.save-indicator.interactive { pointer-events:auto; }
+.ind-btn { margin-left:8px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.5); color:#fff; border-radius:10px; padding:1px 8px; font-size:11px; cursor:pointer; }
+.ind-btn:hover { background:rgba(255,255,255,0.35); }
+/* 2.0: painéis e abas das configurações */
+@keyframes panelOut { to { opacity:0; transform:translateY(-6px); } }
+@keyframes tabIn { from { opacity:0; transform:translateX(6px); } to { opacity:1; transform:none; } }
+.fx-panel-out { animation:panelOut 0.19s ease-in forwards; pointer-events:none; }
+.fx-tab { animation:tabIn 0.2s ease-out; }
+:root.no-anim .fx-panel-out,:root.no-anim .fx-tab { animation:none !important; }
+.status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:middle; background:#777; }
+.status-dot.ok { background:#4caf50; box-shadow:0 0 0 3px rgba(76,175,80,0.2); }
+.status-dot.warn { background:#fb8c00; box-shadow:0 0 0 3px rgba(251,140,0,0.2); }
+/* Animações desligadas pela configuração "Animações" */
+:root.no-anim .add-draft-row.open,
+:root.no-anim .fx-in,:root.no-anim .fx-out,:root.no-anim .fx-done .task-checkbox,:root.no-anim .context-menu { animation:none !important; }
+
+@media print {
+  .topbar,.add-section-btn,.add-task-row,.task-btn,.task-del-btn,.s-ctrl,.smb,.section-move-controls,.icon-btn,.color-dot,.save-indicator,.backup-warning,#panelWrap { display:none !important; }
+  body { background:white; color:black; }
+  .task { border:1px solid #ccc; background:white; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="topbar-btn export-btn" onclick="exportJSON(false)" title="Exportar / Backup">⬇</button>
+  <button class="topbar-btn import-btn" onclick="document.getElementById('importInput').click()" title="Importar dados">⬆</button>
+  <input type="file" id="importInput" accept=".json" style="display:none" onchange="importJSON(event)">
+  <span class="title">Controle de Tarefas<span class="ver">2.0</span></span>
+  <button class="topbar-btn" onclick="undo()" title="Desfazer (Ctrl+Z)">↩</button>
+  <button class="topbar-btn" id="focusBtn" onclick="toggleFocus()" title="Modo foco">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
+  </button>
+  <button class="topbar-btn" id="settingsPanelBtn" onclick="openPanel('settings')" title="Configurações">⚙</button>
+</div>
+<div class="container">
+  <div class="main-title-row"><h1 class="main-title" id="mainTitle" contenteditable="true">LISTA DE CONTROLE DE TAREFAS</h1><span class="focus-pill" title="Modo foco ativo">FOCO</span></div>
+  <div id="panelWrap"></div>
+  <div class="grid" id="grid"></div>
+  <button class="add-section-btn" onclick="addSection()">+ Adicionar seção</button>
+</div>
+<div class="save-indicator" id="saveIndicator">Salvo</div>
+<div id="backupWarningWrap"></div>
+
+<script>
+const APP_VERSION='2.0';
+const DEFAULT_TITLE='LISTA DE CONTROLE DE TAREFAS';
+const COLORS=['#4caf50','#e53935','#fb8c00','#1e88e5','#8e24aa','#00acc1','#fdd835','#6d4c41','#ec407a','#757575'];
+const PRIO_ORDER={alta:0,media:1,baixa:2,'':3};
+const PRIO_LABEL={'':'Prioridade',baixa:'Baixa',media:'Média',alta:'Alta'};
+const ICO={
+  eyeOpen:'<ellipse cx="12" cy="12" rx="10" ry="6"/><circle cx="12" cy="12" r="3"/>',
+  eyeClosed:'<line x1="2" y1="2" x2="22" y2="22"/><path d="M6.7 6.7A9.77 9.77 0 0 0 2 12c2 4 5.5 6 10 6a9.9 9.9 0 0 0 5.3-1.7"/><path d="M10.5 5.1A10 10 0 0 1 12 5c4.5 0 8 2 10 6a11 11 0 0 1-1.8 2.8"/>',
+  chevD:'<polyline points="6 9 12 15 18 9"/>',
+  chevR:'<polyline points="9 18 15 12 9 6"/>',
+  sort:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>'
+};
+
+let data=null, cfg=null, activePanel=null, settingsTab='aparencia';
+// Aberta pelo atalho "Abrir como janela"? (o Chrome informa o modo de exibição)
+function isOwnWindow(){
+  try{
+    if(['standalone','minimal-ui','window-controls-overlay'].some(m=>window.matchMedia('(display-mode: '+m+')').matches))return true;
+    return !!(window.toolbar&&window.toolbar.visible===false&&window.locationbar&&window.locationbar.visible===false);
+  }catch(e){return false;}
+}
+let loadedFromDefaults=false;
+
+// 2.0: efeitos pontuais. Cada ação marca o que mudou; o render usa e depois limpa.
+let fx={};
+const progMem={};
+// 2.0: o Windows com animações desligadas pede "movimento reduzido" ao Chrome.
+// Agora quem decide é a configuração "Animações" (padrão: ligadas).
+const systemReducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function animOff(){return cfg&&(cfg.animations==='off'||(cfg.animations==='system'&&systemReducedMotion));}
+function animateOut(el,fn){
+  if(!el){fn();return;}
+  if(el.classList.contains('fx-out'))return; // evita clique duplo
+  if(animOff()){fn();return;}
+  el.classList.add('fx-out');
+  setTimeout(fn,220);
+}
+
+function uid(){return Math.random().toString(36).slice(2,10);}
+function mkEl(tag,props,children){
+  const e=document.createElement(tag);
+  if(props) for(const k in props){
+    if(k==='class')e.className=props[k];
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);
+    else e.setAttribute(k,props[k]);
+  }
+  if(children)children.forEach(c=>{if(c!=null)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+  return e;
+}
+function t$(){return document.createTextNode(arguments[0]);}
+function svgBtn(cls,title,paths,onClick){
+  const b=mkEl('button',{class:cls,title});
+  b.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${paths}</svg>`;
+  if(onClick)b.addEventListener('click',e=>{e.stopPropagation();onClick();});
+  return b;
+}
+function findTask(id){for(const s of data.sections){const t=s.tasks.find(x=>x.id===id);if(t)return{task:t,section:s};}return null;}
+
+// 2.0: detalhes escolhidos antes de criar a tarefa (ficam só na memória, por seção)
+const drafts={};
+let noteBtnPressing=null; // botão de comentário sendo clicado (o clique decide abrir/fechar)
+document.addEventListener('mouseup',()=>setTimeout(()=>{noteBtnPressing=null;},0));
+let draftOpenSection=null;
+function getDraft(id){return drafts[id]||(drafts[id]={date:'',priority:'',repeat:'',repeatUntil:''});}
+function draftHasValues(d){return !!(d.date||d.priority||d.repeat);}
+function resetDraft(id){const d=getDraft(id);d.date='';d.priority='';d.repeat='';d.repeatUntil='';}
+function stylePrioSelect(sel,v){
+  sel.classList.remove('priority-alta','priority-media','priority-baixa');
+  if(v){sel.classList.add('priority-'+v);sel.style.background='';sel.style.color='';}
+  else{sel.style.background='var(--bg)';sel.style.color='var(--text-dim)';}
+}
+// Com prioridade, a tarefa entra junto das outras da mesma prioridade (como o botão ordenar faria),
+// sem mexer na ordem das demais. Sem prioridade, vai para o final, como antes.
+function insertTaskByPriority(section,task){
+  if(!task.priority){section.tasks.push(task);return;}
+  const p=PRIO_ORDER[task.priority];
+  let i=section.tasks.findIndex(t=>t.done||(PRIO_ORDER[t.priority||'']??3)>p);
+  if(i===-1)i=section.tasks.length;
+  section.tasks.splice(i,0,task);
+}
+function createTasks(section,texts,originEl){
+  snap();
+  const d=getDraft(section.id);
+  const ids=[];
+  texts.forEach(txt=>{
+    const task=newTask(txt);
+    task.date=d.date;task.priority=d.priority;task.repeat=d.repeat;
+    task.repeatUntil=d.repeat==='data'?d.repeatUntil:'';
+    task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';
+    if(cfg.openDetailsOnCreate)task.metaOpen=true;
+    insertTaskByPriority(section,task);
+    ids.push(task.id);
+  });
+  resetDraft(section.id);
+  fx.flip=true;
+  if(ids.length===1&&originEl)fx.fromRect={id:ids[0],rect:originEl.getBoundingClientRect()};
+  else fx.tasksIn=new Set(ids);
+  save();render();
+}
+function duplicateTask(taskId,originEl){
+  const f=findTask(taskId);if(!f)return;
+  snap();
+  const src=f.task;
+  const copy=JSON.parse(JSON.stringify(src));
+  copy.id=uid();copy.done=false;copy.hidden=false;copy.metaOpen=false;copy.noteOpen=false;
+  copy.subtasks=copy.subtasks.map(s=>({...s,id:uid(),done:false}));
+  copy.lastReset=copy.repeat&&copy.repeat!=='data'?periodKeyFor(copy.repeat):'';
+  const i=f.section.tasks.indexOf(src);
+  f.section.tasks.splice(i+1,0,copy);
+  fx.flip=true;
+  if(originEl)fx.fromRect={id:copy.id,rect:originEl.getBoundingClientRect()};
+  save();render();
+  flashMessage('Tarefa duplicada');
+}
+
+function newTask(text,subtasks){return{id:uid(),text,done:false,strike:true,date:'',priority:'',repeat:'',repeatUntil:'',lastReset:'',hidden:false,subtasks:subtasks||[],open:false,metaOpen:false};}
+function newSub(text){return{id:uid(),text,done:false,strike:true};}
+
+function defaultData(){return{sections:[
+  {id:'s1',title:'ROTINA - DIÁRIA',desc:'',color:'#e53935',tasks:[]},
+  {id:'s2',title:'ROTINA - SEMANAL',desc:'',color:'#fb8c00',tasks:[]},
+  {id:'s3',title:'EXTRAS - URGENTE',desc:'',color:'#e53935',tasks:[]},
+  {id:'s4',title:'EXTRAS - IMPORTANTE',desc:'',color:'#fb8c00',tasks:[]},
+  {id:'s5',title:'PAGAMENTOS',desc:'',color:'#1e88e5',tasks:[]},
+  {id:'s6',title:'PESSOAIS',desc:'',color:'#8e24aa',tasks:[]},
+]};}
+
+function defaultCfg(){return{
+  theme:'dark',cols:2,fontSize:13,density:'comfortable',hideColorBar:false,
+  focus:false,noteFull:false,
+  autoSortDone:false,confirmDelete:false,showProgressDefault:true,
+  autoCompleteFromSubs:false,openDetailsOnCreate:false,
+  autoBackupEdits:40,warnAfterDays:5,backupBeforeClear:true,
+  animations:'on'
+};}
+
+// Dates
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function weekKey(){const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-W'+Math.ceil((((d-j)/86400000)+j.getDay()+1)/7);}
+function monthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function periodKeyFor(r){if(r==='diaria')return todayKey();if(r==='semanal')return weekKey();if(r==='mensal')return monthKey();return null;}
+function isTaskOverdue(task){if(!task.date||task.done)return false;const t=new Date();t.setHours(0,0,0,0);return new Date(task.date+'T00:00:00')<=t;}
+function isRepeatUntilReached(task){if(!task.repeatUntil||task.repeat!=='data')return false;const t=new Date();t.setHours(0,0,0,0);return new Date(task.repeatUntil+'T00:00:00')<=t;}
+
+// 2.0: devolve true quando algo mudou, e salva qualquer mudança (antes algumas não eram salvas).
+// "Até data": reinicia uma única vez quando a data chega (antes desmarcava de novo sempre).
+function applyRepeatResets(){
+  let changed=false;
+  for(const s of data.sections)for(const task of s.tasks){
+    if(!task.repeat)continue;
+    if(task.repeat==='data'){
+      const alreadyReset=task.lastReset&&task.repeatUntil&&task.lastReset>=task.repeatUntil;
+      if(isRepeatUntilReached(task)&&task.done&&!alreadyReset){
+        task.done=false;task.subtasks.forEach(x=>{x.done=false;});task.lastReset=todayKey();changed=true;
+      }
+    } else {
+      const key=periodKeyFor(task.repeat);
+      if(key&&task.lastReset!==key){
+        task.done=false;task.subtasks.forEach(x=>{x.done=false;});task.lastReset=key;changed=true;
+      }
+    }
+  }
+  if(changed)save();
+  return changed;
+}
+
+// Storage
+function load(){try{const r=localStorage.getItem('controleTarefasData');if(r){data=JSON.parse(r);return;}}catch(e){}data=defaultData();loadedFromDefaults=true;}
+function loadCfg(){
+  try{const r=localStorage.getItem('controleTarefasCfg');if(r)cfg={...defaultCfg(),...JSON.parse(r)};}catch(e){}
+  if(!cfg)cfg=defaultCfg();
+  delete cfg.compact;delete cfg.readMode; // modos antigos (removidos na 2.0)
+}
+function saveCfg(){try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}applyTheme();}
+function save(){
+  loadedFromDefaults=false;
+  try{localStorage.setItem('controleTarefasData',JSON.stringify(data));flashSaved();}catch(e){}
+  trackEditForBackup();
+  scheduleFileWrite();
+}
+// Aviso do canto. Com "action", vira um botão clicável (ex.: Desfazer) e fica mais tempo.
+function showIndicator(msg,ms,action){
+  const el=document.getElementById('saveIndicator');
+  el.textContent=msg;
+  if(action){
+    const b=mkEl('button',{class:'ind-btn'},[t$(action.label)]);
+    b.addEventListener('click',e=>{e.stopPropagation();hideIndicator();action.fn();});
+    el.appendChild(b);
+  }
+  el.classList.toggle('interactive',!!action);
+  el.classList.add('show');
+  clearTimeout(window._st);window._st=setTimeout(hideIndicator,ms);
+}
+function hideIndicator(){const el=document.getElementById('saveIndicator');el.classList.remove('show','interactive');}
+function flashSaved(){
+  const el=document.getElementById('saveIndicator');
+  if(el.classList.contains('interactive')&&el.classList.contains('show'))return; // não cobre o "Desfazer"
+  showIndicator('Salvo',900);
+}
+function flashMessage(msg){showIndicator(msg,1600);}
+// "Tarefa excluída · Desfazer": só desfaz se nada mais foi alterado depois
+function flashUndo(msg){
+  const expected=undoStack.length;
+  showIndicator(msg,5000,{label:'Desfazer',fn:()=>{
+    if(undoStack.length!==expected){flashMessage('Houve outra alteração depois. Use Ctrl+Z.');return;}
+    undo();
+  }});
+}
+
+function applyTheme(){
+  const root=document.documentElement;
+  root.classList.toggle('light',cfg.theme==='light');
+  root.classList.toggle('purple',cfg.theme==='purple');
+  root.classList.toggle('focus',!!cfg.focus);
+  document.getElementById('focusBtn')?.classList.toggle('active',!!cfg.focus);
+  root.classList.toggle('density-compact',cfg.density==='compact');
+  root.classList.toggle('density-ultra',cfg.density==='ultra');
+  root.classList.toggle('no-anim',animOff());
+  root.style.setProperty('--font-size',cfg.fontSize+'px');
+  root.style.setProperty('--cols',cfg.cols);
+  let s=document.getElementById('dynamic-style');
+  if(!s){s=document.createElement('style');s.id='dynamic-style';document.head.appendChild(s);}
+  s.textContent=cfg.hideColorBar?'.section-bar-wrap{display:none!important}':'';
+}
+
+// Undo
+const undoStack=[];
+function snap(){try{undoStack.push(JSON.stringify(data));if(undoStack.length>30)undoStack.shift();}catch(e){}}
+function undo(){
+  if(!undoStack.length){flashMessage('Nada para desfazer');return;}
+  try{
+    data=JSON.parse(undoStack.pop());
+    // desfazer mexe no conteúdo, não reabre caixas de comentário
+    data.sections.forEach(s=>s.tasks.forEach(t=>{t.noteOpen=false;}));
+    fx.flip=true;fx.flipSections=true;save();render();flashMessage('Ação desfeita');}catch(e){}
+}
+function isTypingField(a){
+  if(!a||a===document.body)return false;
+  if(a.isContentEditable)return true;
+  const tg=a.tagName;
+  if(tg==='TEXTAREA'||tg==='SELECT')return true;
+  if(tg==='INPUT')return !['checkbox','radio','button','file','submit'].includes(a.type);
+  return false;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.context-menu')){closeMenus();return;}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+    if(isTypingField(document.activeElement))return; // deixa o Ctrl+Z normal do campo de texto
+    e.preventDefault();undo();
+  }
+});
+
+// Panels (2.0: abre e fecha com animação suave)
+let panelClosing=false, panelCloseTimer=null;
+function syncPanelButtons(){
+  document.getElementById('settingsPanelBtn')?.classList.toggle('active',activePanel==='settings');
+}
+function openPanel(name){
+  if(panelClosing){clearTimeout(panelCloseTimer);panelClosing=false;}
+  const wrap=document.getElementById('panelWrap');
+  if(activePanel===name){
+    // fechar
+    activePanel=null;syncPanelButtons();
+    const el=wrap.firstElementChild;
+    if(el&&!animOff()){
+      panelClosing=true;
+      el.classList.remove('fx-in');el.classList.add('fx-panel-out');
+      panelCloseTimer=setTimeout(()=>{panelClosing=false;renderPanel();},190);
+      return;
+    }
+    renderPanel();return;
+  }
+  activePanel=name;fx.panel=true;syncPanelButtons();
+  renderPanel();
+}
+// Modo foco
+function setFocus(on){
+  if(!!cfg.focus===!!on)return;
+  // mede as posições ANTES de o visual mudar, para as tarefas deslizarem até o novo lugar
+  const prev=!animOff()?captureTaskPositions():null;
+  cfg.focus=!!on;saveCfg();
+  render();
+  if(prev)playTaskFlip(prev,null);
+  flashMessage(on?'Modo foco ligado':'Modo foco desligado');
+}
+function toggleFocus(){setFocus(!cfg.focus);}
+function renderPanel(){
+  if(panelClosing)return; // deixa a animação de fechar terminar
+  const anim=!!fx.panel;fx.panel=false;
+  const wrap=document.getElementById('panelWrap');wrap.innerHTML='';
+  if(activePanel==='settings')renderSettingsPanel(wrap);
+  if(anim&&wrap.firstElementChild)wrap.firstElementChild.classList.add('fx-in');
+}
+
+
+// Opção B: app instalável (funciona quando a página está num endereço https)
+const IS_WEB=location.protocol==='https:'||location.protocol==='http:';
+let installPrompt=null;
+if(IS_WEB){
+  try{
+    const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.webmanifest';document.head.appendChild(ml);
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }catch(e){}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(activePanel==='settings'&&settingsTab==='atalho')renderPanel();});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;flashMessage('App instalado');if(activePanel==='settings')renderPanel();});
+}
+
+function renderSettingsPanel(wrap){
+  const panel=mkEl('div',{class:'settings-panel'});
+  panel.appendChild(mkEl('h2',{},[t$('⚙ Configurações')]));
+  const tabs=['aparencia','modos','comportamento','salvamento','dados','atalho'];
+  const tabLabels={aparencia:'Aparência',modos:'Modos',comportamento:'Comportamento',salvamento:'Salvamento',dados:'Dados',atalho:'Atalho'};
+  if(!tabs.includes(settingsTab))settingsTab='aparencia';
+  const tabBar=mkEl('div',{class:'settings-tabs'});
+  tabs.forEach(tab=>{
+    const b=mkEl('button',{class:'settings-tab'+(settingsTab===tab?' active':'')},[t$(tabLabels[tab])]);
+    b.addEventListener('click',()=>{if(settingsTab===tab)return;settingsTab=tab;fx.tab=true;renderPanel();});
+    tabBar.appendChild(b);
+  });
+  panel.appendChild(tabBar);
+  const tabAnim=!!fx.tab;fx.tab=false;
+  const body=mkEl('div',{class:tabAnim?'fx-tab':''});
+
+  function row(left,right){body.appendChild(mkEl('div',{class:'setting-row'},right?[left,right]:[left]));}
+  function leftOf(label,desc,descId){
+    const left=mkEl('div',{class:'setting-left'},[mkEl('div',{class:'setting-label'},[t$(label)])]);
+    if(desc!=null){const d=mkEl('div',{class:'setting-desc'},[t$(desc)]);if(descId)d.id=descId;left.appendChild(d);}
+    return left;
+  }
+  function addSelect(label,desc,options,value,onChange){
+    const sel=mkEl('select',{class:'setting-select'});
+    options.forEach(([v,l])=>{const o=mkEl('option',{value:v},[t$(l)]);if(String(v)===String(value))o.selected=true;sel.appendChild(o);});
+    sel.addEventListener('change',e=>onChange(e.target.value));
+    row(leftOf(label,desc),sel);
+  }
+  function addToggle(label,desc,checked,onChange,disabled){
+    const inp=Object.assign(mkEl('input',{type:'checkbox'}),{checked});
+    if(disabled)inp.disabled=true;
+    const tog=mkEl('label',{class:'toggle'+(disabled?' disabled-toggle':'')},[inp,mkEl('div',{class:'toggle-track'})]);
+    inp.addEventListener('change',e=>onChange(e.target.checked));
+    row(leftOf(label,desc),tog);
+  }
+  function addBtn(label,desc,btnLabel,onClick,danger){
+    const b=mkEl('button',{class:'setting-btn'+(danger?' danger':'')},[t$(btnLabel)]);
+    b.addEventListener('click',onClick);
+    row(leftOf(label,desc),b);
+  }
+  function addInfo(label,desc,descId){row(leftOf(label,desc,descId));}
+  function addGroup(title){body.appendChild(mkEl('div',{class:'setting-group-title'},[t$(title)]));}
+
+  if(settingsTab==='aparencia'){
+    addSelect('Tema',null,[['dark','Escuro'],['light','Claro'],['purple','Roxo']],cfg.theme,v=>{cfg.theme=v;saveCfg();render();});
+    addSelect('Colunas',null,[['1','1 coluna'],['2','2 colunas'],['3','3 colunas']],cfg.cols,v=>{cfg.cols=parseInt(v,10);saveCfg();render();});
+    addSelect('Tamanho da fonte',null,[['12','Pequena (12px)'],['13','Normal (13px)'],['14','Grande (14px)'],['18','Extra grande (18px)']],cfg.fontSize,v=>{cfg.fontSize=parseInt(v,10);saveCfg();render();});
+    addSelect('Densidade','Ajusta espaçamentos e tamanhos, sem esconder nada.',[['comfortable','Confortável'],['compact','Compacta'],['ultra','Ultra compacta']],cfg.density,v=>{cfg.density=v;saveCfg();render();});
+    addToggle('Mostrar faixa colorida das seções','A faixa de cor no topo de cada seção.',!cfg.hideColorBar,v=>{cfg.hideColorBar=!v;saveCfg();render();});
+    addSelect('Comentário fechado',null,[['line','Mostra só a primeira linha'],['full','Mostra o comentário inteiro']],cfg.noteFull?'full':'line',v=>{cfg.noteFull=(v==='full');saveCfg();render();});
+    addToggle('Mostrar progresso das seções','O contador (ex.: 3/8) e a barrinha ao lado do título.',cfg.showProgressDefault,v=>{cfg.showProgressDefault=v;saveCfg();render();});
+    addSelect('Animações',systemReducedMotion?'Seu Windows está com as animações desligadas. Em "Seguir o Windows", a lista também fica sem animações.':'Movimento das tarefas e dos painéis.',[['on','Ligadas'],['off','Desligadas'],['system','Seguir o Windows']],cfg.animations,v=>{cfg.animations=v;saveCfg();});
+  }
+  else if(settingsTab==='modos'){
+    addToggle('Modo foco','Mostra só o que falta fazer: esconde as concluídas, as ocultas e os controles das seções. Os botões de cada tarefa aparecem ao passar o mouse. Também liga e desliga pelo botão de alvo na barra azul.',!!cfg.focus,v=>{setFocus(v);});
+  }
+  else if(settingsTab==='comportamento'){
+    addToggle('Concluídas vão para o final','Ao marcar uma tarefa, ela desce para o fim da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
+    addToggle('Concluir a tarefa junto com as subtarefas','Quando todas as subtarefas são marcadas, a tarefa principal também é. Se uma for desmarcada, ela volta para pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
+    addToggle('Deixar os detalhes abertos na tarefa criada','A linha de data, prioridade e repetição já aparece aberta no cartão da tarefa nova.',cfg.openDetailsOnCreate,v=>{cfg.openDetailsOnCreate=v;saveCfg();});
+    addToggle('Pedir confirmação ao excluir tarefa','Normalmente não é preciso: depois de excluir, o aviso do canto oferece "Desfazer".',cfg.confirmDelete,v=>{cfg.confirmDelete=v;saveCfg();});
+  }
+  else if(settingsTab==='salvamento'){
+    addGroup('Arquivo de salvamento (automático)');
+    if(!fsSupported){
+      addInfo('Arquivo de salvamento','Não disponível neste navegador. Use o Google Chrome ou o Edge.');
+    } else {
+      const st=fileStatusState();
+      const left=leftOf('Situação',fileStatusLabel(),'fileStatusText');
+      left.firstChild.prepend(mkEl('span',{class:'status-dot '+st,id:'fileStatusDot'}));
+      row(left);
+      addBtn(fileHandle?'Trocar de arquivo':'Criar arquivo de salvamento','Escolha uma pasta (por exemplo, no OneDrive). A lista é gravada nele e atualizada sozinha a cada mudança.','Escolher pasta...',chooseSaveFile);
+      addBtn('Usar um arquivo existente','Para voltar a usar um .json que você já tem (depois de limpar o Chrome, trocar de computador ou restaurar um backup). Carrega as tarefas dele e passa a atualizá-lo.','Abrir arquivo...',openExistingFile);
+      if(fileHandle&&filePerm!=='granted')addBtn('Reconectar','O Chrome pede permissão de novo depois que a página é fechada.','Reconectar',reconnectFile);
+      if(fileHandle)addBtn('Desconectar','O arquivo continua na pasta; ele só deixa de ser atualizado.','Desconectar',disconnectFile,true);
+    }
+    addGroup('Backups');
+    addBtn('Baixar um backup agora','Gera um .json com a lista atual na pasta Downloads.','⬇ Exportar',()=>exportJSON(false));
+    addSelect('Backup automático em Downloads','Fica pausado enquanto o arquivo de salvamento estiver ativo.',[[0,'Nunca'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
+    addSelect('Lembrete de backup','Aviso no canto quando ficar esse tempo sem backup. Não aparece enquanto o arquivo de salvamento estiver ativo.',[[1,'Depois de 1 dia'],[3,'Depois de 3 dias'],[5,'Depois de 5 dias'],[7,'Depois de 1 semana'],[14,'Depois de 2 semanas'],[0,'Nunca']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
+  }
+  else if(settingsTab==='dados'){
+    try{const bytes=new Blob([localStorage.getItem('controleTarefasData')||'']).size;addInfo('Dados guardados no Chrome',(bytes/1024).toFixed(1)+' KB · versão '+APP_VERSION);}catch(e){}
+    addBtn('Importar','Substitui a lista atual pelas seções e tarefas de um .json (Ctrl+Z desfaz).','⬆ Importar arquivo',()=>document.getElementById('importInputSettings').click());
+    if(!document.getElementById('importInputSettings')){
+      const inp=document.createElement('input');inp.type='file';inp.id='importInputSettings';inp.accept='.json';inp.style.display='none';inp.addEventListener('change',importJSON);document.body.appendChild(inp);
+    }
+    addBtn('Imprimir ou salvar em PDF',null,'🖨 Imprimir',()=>window.print());
+    addGroup('Recomeçar do zero');
+    addToggle('Baixar backup antes de limpar','Gera um .json com a lista atual antes de apagar tudo.',cfg.backupBeforeClear,v=>{cfg.backupBeforeClear=v;saveCfg();});
+    addBtn('Limpar todos os dados','Apaga todas as seções e tarefas e volta à lista inicial.','🗑 Limpar tudo',()=>{
+      if(confirm('Apagar TODOS os dados? Esta ação não pode ser desfeita.')){
+        if(cfg.backupBeforeClear)exportJSON(false);
+        data=defaultData();save();render();flashMessage('Dados reiniciados');
+      }
+    },true);
+  }
+
+  else if(settingsTab==='atalho'){
+    // App instalável: funciona quando a lista está publicada num endereço https
+    if(isOwnWindow())addInfo('Situação','Você está usando a lista numa janela própria.');
+    addGroup('Instalar como app');
+    if(!IS_WEB){
+      addInfo('Ainda não disponível','Com ícone próprio e janela própria, como o app do curso. Funciona quando a lista está publicada num endereço https; o pacote está pronto na pasta "publicar".');
+    } else if(isOwnWindow()){
+      addInfo('Instalado','A lista já está aberta como app.');
+    } else if(installPrompt){
+      addBtn('Instalar a lista como app','Cria o app com ícone próprio, janela própria e atalho no menu Iniciar.','Instalar app',async()=>{
+        const pr=installPrompt;installPrompt=null;
+        try{await pr.prompt();}catch(e){}
+        renderPanel();
+      });
+    } else {
+      addInfo('Instalar','Use o ícone de instalar na barra de endereço do Chrome, ou o menu ⋮ > Transmitir, salvar e compartilhar > Instalar página como app. Se já instalou, abra pelo menu Iniciar.');
+    }
+  }
+
+  panel.appendChild(body);
+  wrap.appendChild(panel);
+}
+
+// Render
+function getDisplayOrder(){return data.sections.filter(s=>s.pinned).concat(data.sections.filter(s=>!s.pinned));}
+let pendingRender=false;
+function render(){
+  pendingRender=false;
+  // 2.0: guarda onde cada tarefa estava, para ela deslizar até o novo lugar
+  const prevPos=(fx.flip||fx.fromRect)&&!animOff()?captureTaskPositions():null;
+  const fromRect=fx.fromRect||null;
+  const secFlip=fx.flipSections&&!animOff()?{lead:fx.flipSections,pos:captureSectionPositions()}:null;
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  document.getElementById('mainTitle').textContent=data.title||DEFAULT_TITLE;
+  getDisplayOrder().forEach(s=>grid.appendChild(renderSection(s)));
+  renderPanel();renderBackupWarning();
+  fx={};
+  if(prevPos)playTaskFlip(prevPos,fromRect);
+  if(secFlip)playSectionFlip(secFlip.pos,secFlip.lead);
+}
+// 2.0: seções deslizam até o novo lugar quando trocam de posição (setas, fixar, excluir, desfazer)
+function captureSectionPositions(){
+  const m=new Map();
+  document.querySelectorAll('#grid > .section[data-id]').forEach(el=>m.set(el.dataset.id,el.getBoundingClientRect()));
+  return m;
+}
+function playSectionFlip(prev,leadId){
+  if(typeof Element.prototype.animate!=='function')return;
+  document.querySelectorAll('#grid > .section[data-id]').forEach(el=>{
+    const r0=prev.get(el.dataset.id);if(!r0)return;
+    const r1=el.getBoundingClientRect();
+    const dx=r0.left-r1.left, dy=r0.top-r1.top;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+    const lead=el.dataset.id===leadId;
+    el.style.position='relative';el.style.zIndex=lead?'3':'2';
+    const a=el.animate([
+      {transform:'translate('+dx+'px,'+dy+'px)'+(lead?' scale(0.985)':''),boxShadow:lead?'0 10px 28px rgba(0,0,0,0.45)':'none'},
+      {transform:'none',boxShadow:'none'}
+    ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    const done=()=>{el.style.position='';el.style.zIndex='';};
+    a.onfinish=done;a.oncancel=done;
+  });
+}
+function captureTaskPositions(){
+  const m=new Map();
+  document.querySelectorAll('#grid .task[data-id]').forEach(el=>{
+    const sec=el.closest('.section');
+    m.set(el.dataset.id,{rect:el.getBoundingClientRect(),secId:sec?sec.dataset.id:null,secRect:sec?sec.getBoundingClientRect():null});
+  });
+  return m;
+}
+// Animação "FLIP": a tarefa nasce no lugar novo e é desenhada vindo do lugar antigo.
+function playTaskFlip(prevPos,fromRect){
+  if(typeof Element.prototype.animate!=='function')return;
+  document.querySelectorAll('#grid .task[data-id]').forEach(el=>{
+    const id=el.dataset.id;
+    const r1=el.getBoundingClientRect();
+    if(fromRect&&fromRect.id===id){
+      // tarefa nova/duplicada/solta: sai do ponto de origem e "pula" para o lugar dela
+      const dx=fromRect.rect.left-r1.left, dy=fromRect.rect.top-r1.top;
+      el.animate([
+        {transform:'translate('+dx+'px,'+dy+'px) scale(0.96)',opacity:0.55},
+        {transform:'none',opacity:1}
+      ],{duration:460,easing:'cubic-bezier(.34,1.4,.64,1)'});
+      return;
+    }
+    const p0=prevPos.get(id);
+    if(!p0)return;
+    const sec=el.closest('.section');
+    let dx,dy;
+    if(sec&&p0.secId===sec.dataset.id&&p0.secRect){
+      // mesma seção: anima só o quanto a tarefa mudou DENTRO da seção
+      // (se a seção inteira desceu porque a de cima cresceu, nada desliza)
+      const s1=sec.getBoundingClientRect();
+      dx=(p0.rect.left-p0.secRect.left)-(r1.left-s1.left);
+      dy=(p0.rect.top-p0.secRect.top)-(r1.top-s1.top);
+    } else {
+      dx=p0.rect.left-r1.left; dy=p0.rect.top-r1.top;
+    }
+    if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+    el.animate([
+      {transform:'translate('+dx+'px,'+dy+'px)'},
+      {transform:'none'}
+    ],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
+}
+// 2.0: render "seguro" para atualizações automáticas — espera você terminar de digitar/arrastar.
+function isBusy(){return isTypingField(document.activeElement)||!!dragState.taskId||!!document.querySelector('.context-menu');}
+function safeRender(){if(isBusy()){pendingRender=true;return;}render();}
+document.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{if(pendingRender)safeRender();},60);});
+
+function renderSection(section){
+  const collapsed=!!section.collapsed;
+  const sEl=mkEl('div',{class:'section'+(section.pinned?' pinned-section':'')+(collapsed?' section-collapsed':'')+(fx.section===section.id?' fx-in':''),'data-id':section.id});
+  sEl.appendChild(mkEl('div',{class:'section-bar-wrap'},[mkEl('div',{class:'section-bar',style:'background:'+section.color})]));
+
+  // 2.0: setas calculadas pela posição real na tela, usando o número de colunas escolhido
+  const cols=Math.max(1,parseInt(cfg.cols,10)||2);
+  const order=getDisplayOrder();
+  const dIdx=order.findIndex(s=>s.id===section.id);
+  const sameGroup=o=>!!o&&!!o.pinned===!!section.pinned;
+  const leftT=order[dIdx-1], rightT=order[dIdx+1], upT=order[dIdx-cols], downT=order[dIdx+cols];
+  const swapWith=target=>{if(!sameGroup(target))return;fx.flipSections=section.id;swapReal(data.sections.findIndex(s=>s.id===section.id),data.sections.findIndex(s=>s.id===target.id));};
+  const mL=mkEl('button',{class:'smb',title:'Mover para trás'},[t$('◀')]);if(!sameGroup(leftT))mL.disabled=true;mL.addEventListener('click',e=>{e.stopPropagation();swapWith(leftT);});
+  const mR=mkEl('button',{class:'smb',title:'Mover para frente'},[t$('▶')]);if(!sameGroup(rightT))mR.disabled=true;mR.addEventListener('click',e=>{e.stopPropagation();swapWith(rightT);});
+  const mU=mkEl('button',{class:'smb',title:'Mover para cima'},[t$('▲')]);if(!sameGroup(upT))mU.disabled=true;mU.addEventListener('click',e=>{e.stopPropagation();swapWith(upT);});
+  const mD=mkEl('button',{class:'smb',title:'Mover para baixo'},[t$('▼')]);if(!sameGroup(downT))mD.disabled=true;mD.addEventListener('click',e=>{e.stopPropagation();swapWith(downT);});
+  const mc=mkEl('div',{class:'section-move-controls'},[mkEl('div',{class:'section-move-row'},[mL,mR]),mkEl('div',{class:'section-move-row'},[mU,mD])]);
+
+  const colBtn=svgBtn('s-ctrl collapse-btn',collapsed?'Expandir':'Recolher',collapsed?ICO.chevR:ICO.chevD,()=>{section.collapsed=!collapsed;if(collapsed)fx.expand=section.id;save();render();});
+  const sortBtn=svgBtn('s-ctrl sort','Ordenar: pendentes → prioridade → concluídas',ICO.sort,()=>{
+    snap();section.tasks.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(PRIO_ORDER[a.priority]??3)-(PRIO_ORDER[b.priority]??3);});fx.flip=true;save();render();
+  });
+  const pinBtn=mkEl('button',{class:'s-ctrl pin-btn'+(section.pinned?' pinned':''),title:section.pinned?'Desfixar':'Fixar no topo'},[t$('📌')]);
+  pinBtn.addEventListener('click',e=>{e.stopPropagation();fx.flipSections=section.id;togglePin(section);});
+  const colorDot=mkEl('div',{class:'color-dot',style:'background:'+section.color,title:'Mudar cor'});
+  colorDot.addEventListener('click',e=>openColorMenu(e,section));
+  const titleSpan=mkEl('div',{class:'section-title',contenteditable:'true'});
+  titleSpan.textContent=section.title;
+  titleSpan.addEventListener('blur',()=>{const v=titleSpan.textContent.trim()||'Sem título';if(v!==section.title){snap();section.title=v;save();}});
+  titleSpan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();titleSpan.blur();}else if(e.key==='Escape'){e.preventDefault();titleSpan.textContent=section.title;titleSpan.blur();}});
+  titleSpan.addEventListener('contextmenu',e=>{e.preventDefault();openSectionMenu(e,section);});
+
+  // Progress — contador + barrinha que anda quando o número muda
+  let prog=null;
+  if(cfg.showProgressDefault){
+    const total=section.tasks.length,done=section.tasks.filter(t=>t.done).length;
+    const pct=total?Math.round(done/total*100):0;
+    const prev=progMem[section.id];
+    const fill=mkEl('span',{class:'mini-fill',style:'width:'+(prev==null?pct:prev)+'%;background:'+section.color});
+    prog=mkEl('div',{class:'progress-counter',title:'Progresso: '+pct+'%'},[t$(done+'/'+total),mkEl('span',{class:'mini-bar'},[fill])]);
+    if(prev!=null&&prev!==pct)requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=pct+'%';}));
+    progMem[section.id]=pct;
+  }
+
+  const delBtn=mkEl('button',{class:'icon-btn del-section',title:'Excluir seção'},[t$('🗑')]);
+  delBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(confirm('Excluir esta seção e todas as tarefas?')){
+      const id=section.id;
+      animateOut(sEl,()=>{snap();data.sections=data.sections.filter(s=>s.id!==id);fx.flipSections=true;save();render();flashUndo('Seção excluída');});
+    }
+  });
+
+  const titleRow=mkEl('div',{class:'section-title-row'},[mc,colBtn,sortBtn,pinBtn,colorDot,titleSpan,prog,delBtn].filter(Boolean));
+  const desc=mkEl('div',{class:'section-desc',contenteditable:'true'});
+  desc.textContent=section.desc||'';
+  desc.addEventListener('blur',()=>{const v=desc.textContent.trim();if(v!==(section.desc||'')){snap();section.desc=v;save();}});
+  desc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();desc.blur();}else if(e.key==='Escape'){e.preventDefault();desc.textContent=section.desc||'';desc.blur();}});
+  const header=mkEl('div',{class:'section-header'},[titleRow,desc]);
+  sEl.appendChild(header);
+
+  const taskList=mkEl('div',{class:'task-list'+(fx.expand===section.id?' fx-in':''),'data-section-id':section.id});
+  taskList.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();taskList.classList.add('drag-over');handleListDragOver(e,taskList,section);});
+  taskList.addEventListener('dragleave',e=>{if(e.target===taskList&&!taskList.contains(e.relatedTarget))taskList.classList.remove('drag-over');});
+  taskList.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();taskList.classList.remove('drag-over');handleDrop(taskList,section);});
+
+  // Modo foco: concluídas e ocultas não aparecem
+  const visTasks=section.tasks.filter(t=>!t.hidden&&!(cfg.focus&&t.done));
+  const hiddenTasks=section.tasks.filter(t=>t.hidden);
+
+  if(!visTasks.length){
+    let msg='Sem tarefas';
+    if(section.tasks.length){
+      if(cfg.focus&&section.tasks.some(t=>t.done&&!t.hidden))msg='Tudo concluído por aqui';
+      else if(hiddenTasks.length)msg='Nenhuma tarefa visível';
+    }
+    taskList.appendChild(mkEl('div',{class:'empty-hint'},[t$(msg)]));
+  }
+  visTasks.forEach(task=>taskList.appendChild(renderTask(task,section)));
+  sEl.appendChild(taskList);
+
+  // Ocultas: rodapé com contador; aberto, mostra a lista com "Mostrar todas" e "Limpar ocultas"
+  if(hiddenTasks.length&&!cfg.focus){
+    const open=!!section.showHidden;
+    const n=hiddenTasks.length;
+    const fBtn=mkEl('button',{class:'hidden-footer-btn'+(open?' open':''),title:open?'Fechar ocultas':'Ver tarefas ocultas'});
+    fBtn.innerHTML='<span class="chev"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+ICO.eyeClosed+'</svg>';
+    fBtn.appendChild(t$(n+(n===1?' tarefa oculta':' tarefas ocultas')));
+    fBtn.addEventListener('click',()=>{section.showHidden=!open;if(!open)fx.hiddenList=section.id;save();render();});
+    sEl.appendChild(mkEl('div',{class:'hidden-footer'},[fBtn]));
+    if(open){
+      const showAll=mkEl('button',{class:'hl-btn',title:'Volta todas para a lista'},[t$('Mostrar todas')]);
+      showAll.addEventListener('click',()=>{
+        snap();const ids=new Set();
+        section.tasks.forEach(t=>{if(t.hidden){t.hidden=false;ids.add(t.id);}});
+        section.showHidden=false;fx.flip=true;fx.tasksIn=ids;save();render();
+      });
+      const clearBtn=mkEl('button',{class:'hl-btn danger',title:'Exclui as tarefas ocultas desta seção'},[t$('Limpar ocultas')]);
+      clearBtn.addEventListener('click',()=>{
+        if(!confirm('Excluir '+(n===1?'a tarefa oculta':'as '+n+' tarefas ocultas')+' desta seção?'))return;
+        snap();section.tasks=section.tasks.filter(t=>!t.hidden);section.showHidden=false;fx.flip=true;save();render();
+        flashUndo(n===1?'Tarefa oculta excluída':n+' tarefas ocultas excluídas');
+      });
+      const hl=mkEl('div',{class:'hidden-list'+(fx.hiddenList===section.id?' fx-in':'')},[
+        mkEl('div',{class:'hidden-list-head'},[mkEl('span',{class:'hl-title'},[t$('Ocultas')]),showAll,clearBtn])
+      ]);
+      hiddenTasks.forEach(task=>hl.appendChild(renderTask(task,section)));
+      sEl.appendChild(hl);
+    }
+  }
+
+  {
+    const addRow=mkEl('div',{class:'add-task-row'});
+    const inp=mkEl('input',{class:'add-task-input',type:'text',placeholder:'+ Nova tarefa...'});
+
+    // 2.0: linha de detalhes (data, prioridade, repetição) acima do campo de nova tarefa
+    const d=getDraft(section.id);
+    const draftRow=mkEl('div',{class:'add-draft-row'+((draftOpenSection===section.id||draftHasValues(d))?' open':'')});
+    const dDate=mkEl('input',{type:'date',class:'task-date',title:'Data'});
+    const dPrio=mkEl('select',{class:'task-priority',title:'Prioridade'});
+    ['','baixa','media','alta'].forEach(p=>dPrio.appendChild(mkEl('option',{value:p},[t$(PRIO_LABEL[p])])));
+    const dRep=mkEl('select',{class:'repeat-select',title:'Repetição'});
+    [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>dRep.appendChild(mkEl('option',{value:v},[t$(l)])));
+    const dUntil=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});
+    const dClear=mkEl('button',{class:'draft-clear',title:'Limpar detalhes'},[t$('limpar')]);
+    const syncDraftControls=()=>{
+      dDate.value=d.date;dPrio.value=d.priority;dRep.value=d.repeat;dUntil.value=d.repeatUntil;
+      stylePrioSelect(dPrio,d.priority);
+      dRep.classList.toggle('active-repeat',!!d.repeat);
+      dUntil.style.display=d.repeat==='data'?'':'none';
+      dClear.style.display=draftHasValues(d)?'':'none';
+    };
+    dDate.addEventListener('change',()=>{d.date=dDate.value;syncDraftControls();});
+    dPrio.addEventListener('change',()=>{d.priority=dPrio.value;syncDraftControls();});
+    dRep.addEventListener('change',()=>{d.repeat=dRep.value;if(d.repeat!=='data')d.repeatUntil='';syncDraftControls();});
+    dUntil.addEventListener('change',()=>{d.repeatUntil=dUntil.value;syncDraftControls();});
+    dClear.addEventListener('click',e=>{e.preventDefault();resetDraft(section.id);syncDraftControls();inp.focus();});
+    [dDate,dUntil].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}}));
+    draftRow.append(mkEl('span',{class:'draft-label'},[t$('Detalhes:')]),dDate,dPrio,dRep,dUntil,dClear);
+    draftRow.addEventListener('mousedown',e=>{if(e.target===draftRow||e.target.classList.contains('draft-label'))e.preventDefault();});
+    syncDraftControls();
+
+    addRow.addEventListener('focusin',()=>{draftOpenSection=section.id;draftRow.classList.add('open');});
+    addRow.addEventListener('focusout',()=>{
+      setTimeout(()=>{
+        if(!addRow.isConnected)return;                 // a tela foi redesenhada (ex.: acabou de criar)
+        if(addRow.contains(document.activeElement))return;
+        if(draftOpenSection===section.id)draftOpenSection=null;
+        if(!draftHasValues(d))draftRow.classList.remove('open');
+      },0);
+    });
+
+    const keepFocus=(text)=>{
+      const sid=section.id;
+      requestAnimationFrame(()=>{const i=document.querySelector('.section[data-id="'+sid+'"] .add-task-input');if(i){i.focus();if(text)i.value=text;}});
+    };
+    const submit=()=>{
+      const txt=inp.value.trim();
+      if(!txt)return;
+      createTasks(section,[txt],inp);
+      keepFocus('');
+    };
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter')submit();
+      else if(e.key==='Escape'){e.preventDefault();inp.value='';resetDraft(section.id);syncDraftControls();draftOpenSection=null;inp.blur();}
+    });
+    // Colar várias linhas cria uma tarefa por linha
+    inp.addEventListener('paste',e=>{
+      const txt=(e.clipboardData&&e.clipboardData.getData('text'))||'';
+      const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      if(lines.length<2)return;
+      e.preventDefault();
+      if(!confirm('Criar '+lines.length+' tarefas, uma para cada linha colada?'))return;
+      const keep=inp.value;
+      createTasks(section,lines,inp);
+      keepFocus(keep);
+    });
+    const sendBtn=mkEl('button',{class:'add-task-send-btn',title:'Adicionar'},[t$('➤')]);
+    sendBtn.addEventListener('click',submit);
+    addRow.appendChild(draftRow);addRow.appendChild(inp);addRow.appendChild(sendBtn);
+    sEl.appendChild(addRow);
+  }
+
+  if(collapsed){
+    const hint=mkEl('div',{class:'section-collapsed-hint'},[t$('▸ '+section.tasks.length+' tarefa(s) · clique para expandir')]);
+    hint.addEventListener('click',()=>{section.collapsed=false;fx.expand=section.id;save();render();});
+    sEl.appendChild(hint);
+  }
+  return sEl;
+}
+
+function renderTask(task,section){
+  const isNew=fx.task===task.id||(fx.tasksIn&&fx.tasksIn.has(task.id));
+  const cls='task'+(task.priority?' prio-'+task.priority:'')+(isNew?' fx-in':'')+(fx.done===task.id?' fx-done':'');
+  const taskEl=mkEl('div',{class:cls,draggable:'true','data-id':task.id});
+  taskEl.addEventListener('dragstart',e=>{
+    if(e.target.closest&&e.target.closest('.task-note-input')){e.preventDefault();return;}
+    e.dataTransfer.setData('text/plain',task.id);e.dataTransfer.effectAllowed='move';
+    const i=new Image();i.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';e.dataTransfer.setDragImage(i,0,0);
+    dragState.taskId=task.id;dragState.fromSectionId=section.id;
+    requestAnimationFrame(()=>taskEl.classList.add('dragging'));startGhost(task.text);
+  });
+  taskEl.addEventListener('dragend',()=>{
+    taskEl.classList.remove('dragging');removeGhost();clearSlot();dragState.taskId=null;
+    if(pendingRender)setTimeout(()=>{if(pendingRender)safeRender();},60);
+  });
+
+  const cb=mkEl('input',{type:'checkbox',class:'task-checkbox'});cb.checked=task.done;
+  cb.addEventListener('change',()=>{
+    // Modo foco: a tarefa concluída sai da tela com animação e o aviso oferece "Desfazer"
+    if(cfg.focus&&cb.checked){
+      const id=task.id;
+      animateOut(taskEl,()=>{
+        const f=findTask(id);if(!f)return;
+        snap();f.task.done=true;
+        if(cfg.autoSortDone){f.section.tasks=f.section.tasks.filter(t=>t.id!==id);f.section.tasks.push(f.task);}
+        fx.flip=true;save();render();flashUndo('Tarefa concluída');
+      });
+      return;
+    }
+    snap();task.done=cb.checked;
+    if(task.done)fx.done=task.id;
+    fx.flip=true;
+    if(cfg.autoSortDone&&task.done){const s=data.sections.find(s=>s.tasks.some(t=>t.id===task.id));if(s){s.tasks=s.tasks.filter(t=>t.id!==task.id);s.tasks.push(task);}}
+    save();render();
+  });
+  cb.addEventListener('contextmenu',e=>{e.preventDefault();openStrikeMenu(e,task);});
+
+  const textSpan=mkEl('div',{class:'task-text'+(task.done&&task.strike?' done':''),contenteditable:'true'});
+  textSpan.textContent=task.text;
+  textSpan.addEventListener('blur',()=>{const v=textSpan.textContent.trim()||'(sem texto)';if(v!==task.text){snap();task.text=v;save();}});
+  textSpan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();textSpan.blur();}else if(e.key==='Escape'){e.preventDefault();textSpan.textContent=task.text;textSpan.blur();}});
+
+  const overdue=isTaskOverdue(task);
+  const ruReached=task.repeat==='data'&&isRepeatUntilReached(task)&&!task.done;
+  const alertIcon=overdue?mkEl('span',{class:'due-alert',title:'Vencida'},[t$('⚠')]):null;
+  const repeatIcon=task.repeat?mkEl('span',{class:'repeat-icon',title:'Repetição: '+(task.repeat==='data'?'até '+task.repeatUntil:task.repeat)},[t$('⟳')]):null;
+  const dueDateAlert=ruReached?mkEl('span',{class:'due-date-alert',title:'Data limite chegou'},[t$('⏰')]):null;
+  // 2.0: data visível no cartão; clicar abre os detalhes
+  let dateChip=null;
+  if(task.date){
+    const [y,m,dd]=task.date.split('-');
+    const label=task.date===todayKey()?'Hoje':(dd+'/'+m+(y!==String(new Date().getFullYear())?'/'+y.slice(2):''));
+    dateChip=mkEl('span',{class:'date-chip'+(overdue?' overdue':'')+(task.done?' chip-done':''),title:'Data: '+dd+'/'+m+'/'+y},[t$(label)]);
+    dateChip.addEventListener('click',e=>{e.stopPropagation();task.metaOpen=!task.metaOpen;if(task.metaOpen)fx.meta=task.id;save();render();});
+  }
+
+  const expandBtn=mkEl('button',{class:'task-btn expand-btn'+(task.open?' active':''),title:'Subtarefas'},[t$(task.open?'−':'+')]);
+  expandBtn.addEventListener('click',()=>{task.open=!task.open;if(task.open)fx.sub=task.id;save();render();});
+  // 2.0: comentário da tarefa
+  const noteBtn=mkEl('button',{class:'task-btn note-btn'+(task.note?' has-note':'')+(task.noteOpen?' active':''),title:task.note?'Ver comentário':'Adicionar comentário'});
+  noteBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H6l-3 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>';
+  const openNote=()=>{
+    task.noteOpen=true;fx.note=task.id;save();render();
+    const id=task.id;
+    requestAnimationFrame(()=>{const ta=document.querySelector('.task[data-id="'+id+'"] .task-note-input');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}});
+  };
+  noteBtn.addEventListener('mousedown',()=>{noteBtnPressing=task.id;});
+  noteBtn.addEventListener('click',()=>{
+    noteBtnPressing=null;
+    if(task.noteOpen){
+      const ta=taskEl.querySelector('.task-note-input');
+      if(ta){const v=ta.value.trim();if(v!==(task.note||'')){snap();task.note=v;}}
+      task.noteOpen=false;save();render();
+    } else openNote();
+  });
+  const metaBtn=mkEl('button',{class:'task-btn meta-btn'+(task.metaOpen?' active':''),title:'Detalhes'},[t$('⋯')]);
+  metaBtn.addEventListener('click',()=>{task.metaOpen=!task.metaOpen;if(task.metaOpen)fx.meta=task.id;save();render();});
+  const hideBtn=mkEl('button',{class:'task-del-btn',title:task.hidden?'Mostrar':'Ocultar'});
+  hideBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${task.hidden?ICO.eyeOpen:ICO.eyeClosed}</svg>`;
+  hideBtn.addEventListener('click',()=>{
+    const id=task.id;
+    if(task.hidden){snap();task.hidden=false;if(!section.tasks.some(t=>t.hidden))section.showHidden=false;fx.task=id;save();render();return;}
+    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap();f.task.hidden=true;fx.flip=true;save();render();});
+  });
+  const delBtn=mkEl('button',{class:'task-del-btn del-btn',title:'Excluir'},[t$('✕')]);
+  delBtn.addEventListener('click',()=>{
+    if(cfg.confirmDelete&&!confirm('Excluir esta tarefa?'))return;
+    const id=task.id;
+    animateOut(taskEl,()=>{const f=findTask(id);if(!f)return;snap();f.section.tasks=f.section.tasks.filter(x=>x.id!==id);fx.flip=true;save();render();flashUndo('Tarefa excluída');});
+  });
+
+  taskEl.appendChild(mkEl('div',{class:'task-main-row'},[cb,textSpan,dateChip,repeatIcon,dueDateAlert,alertIcon,noteBtn,expandBtn,metaBtn,hideBtn,delBtn].filter(Boolean)));
+
+  // Comentário: aberto = caixa de texto; fechado com texto = uma linha de prévia
+  if(task.noteOpen){
+    const ta=mkEl('textarea',{class:'task-note-input',placeholder:'Escreva um comentário...',rows:'2'});
+    ta.value=task.note||'';
+    let closing=false;
+    // Fecha o comentário: 'save' guarda o texto, 'cancel' descarta o que mudou
+    const closeNote=(mode)=>{
+      if(closing)return;closing=true;
+      const v=ta.value.trim();
+      if(mode==='save'&&v!==(task.note||'')){snap();task.note=v;}
+      task.noteOpen=false;taskEl.draggable=true;
+      save();render();
+    };
+    const grow=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';};
+    ta.addEventListener('input',grow);
+    requestAnimationFrame(grow);
+    ta.addEventListener('mousedown',()=>{taskEl.draggable=false;});
+    ta.addEventListener('blur',()=>{
+      if(closing)return;
+      taskEl.draggable=true;
+      const v=ta.value.trim();
+      if(v!==(task.note||'')){snap();task.note=v;save();}
+      noteBtn.classList.toggle('has-note',!!task.note);
+      if(!v&&task.noteOpen&&noteBtnPressing!==task.id){
+        // comentário vazio: fecha na hora, só tirando a caixa (sem redesenhar a tela toda)
+        task.noteOpen=false;save();
+        const wrap=ta.closest('.task-note-wrap');if(wrap)wrap.remove();
+        noteBtn.classList.remove('active','has-note');noteBtn.title='Adicionar comentário';
+      }
+    });
+    ta.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();closeNote('cancel');}
+      else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeNote('save');}
+    });
+    const xBtn=mkEl('button',{class:'note-close',title:'Fechar (salva)'},[t$('✕')]);
+    xBtn.addEventListener('mousedown',e=>e.preventDefault()); // não tira o foco antes do clique
+    xBtn.addEventListener('click',e=>{e.stopPropagation();closeNote('save');});
+    taskEl.appendChild(mkEl('div',{class:'task-note-wrap'+(fx.note===task.id?' fx-in':'')},[ta,xBtn,mkEl('div',{class:'task-note-hint'},[t$('✕ ou Ctrl+Enter: fecha e salva · Esc: fecha sem salvar · clicar fora: salva')])]));
+  } else if(task.note){
+    const pv=mkEl('div',{class:'task-note-preview'+(cfg.noteFull?' full':''),title:cfg.noteFull?'Clique para editar':task.note},[t$(cfg.noteFull?task.note:task.note.split('\n')[0])]);
+    pv.addEventListener('click',openNote);
+    taskEl.appendChild(pv);
+  }
+
+  // Meta row
+  const dateInput=mkEl('input',{type:'date',class:'task-date'+(overdue?' overdue':'')});dateInput.value=task.date||'';
+  dateInput.addEventListener('change',()=>{snap();task.date=dateInput.value;save();render();});
+  const prioSelect=mkEl('select',{class:'task-priority'});
+  ['','baixa','media','alta'].forEach(p=>{const o=mkEl('option',{value:p},[t$(PRIO_LABEL[p])]);if(task.priority===p)o.selected=true;prioSelect.appendChild(o);});
+  if(task.priority)prioSelect.classList.add('priority-'+task.priority);else{prioSelect.style.background='var(--bg)';prioSelect.style.color='var(--text-dim)';}
+  prioSelect.addEventListener('change',()=>{snap();task.priority=prioSelect.value;save();render();});
+  const repeatSelect=mkEl('select',{class:'repeat-select'+(task.repeat?' active-repeat':'')});
+  [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>{const o=mkEl('option',{value:v},[t$(l)]);if(task.repeat===v)o.selected=true;repeatSelect.appendChild(o);});
+  repeatSelect.addEventListener('change',()=>{snap();task.repeat=repeatSelect.value;if(task.repeat!=='data')task.repeatUntil='';task.lastReset=task.repeat&&task.repeat!=='data'?periodKeyFor(task.repeat):'';save();render();});
+  const metaCh=[dateInput,prioSelect,repeatSelect];
+  if(task.repeat==='data'){const rd=mkEl('input',{type:'date',class:'repeat-date-input',title:'Quando chegar nesta data, o flag volta'});rd.value=task.repeatUntil||'';rd.addEventListener('change',()=>{snap();task.repeatUntil=rd.value;save();render();});metaCh.push(rd);}
+  {
+    const dupBtn=mkEl('button',{class:'meta-action-btn',title:'Criar uma cópia logo abaixo'},[t$('⧉ Duplicar')]);
+    dupBtn.addEventListener('click',e=>{e.stopPropagation();duplicateTask(task.id,taskEl);});
+    metaCh.push(dupBtn);
+  }
+  taskEl.appendChild(mkEl('div',{class:'task-meta-row'+(task.metaOpen?'':' collapsed')+(fx.meta===task.id?' fx-in':'')},metaCh));
+
+  // Subtasks
+  const subWrap=mkEl('div',{class:'subtasks'+(task.open?' open':'')+(fx.sub===task.id?' fx-in':'')});
+  task.subtasks.forEach(s=>subWrap.appendChild(renderSubtask(s,task,section,subWrap)));
+
+  {
+    const subActions=mkEl('div',{class:'sub-actions'});
+    if(task.subtasks.length){
+      const allDone=task.subtasks.every(s=>s.done);
+      const chkAll=mkEl('button',{class:'add-subtask-btn',style:'color:'+(allDone?'var(--text-dim)':'var(--accent)')},[t$(allDone?'✓ desmarcar todas':'✓ marcar todas')]);
+      chkAll.addEventListener('click',()=>{snap();task.subtasks.forEach(s=>s.done=!allDone);save();render();});
+      subActions.appendChild(chkAll);
+    }
+    const addSubBtn=mkEl('button',{class:'add-subtask-btn'},[t$('+ subtarefa')]);
+    addSubBtn.addEventListener('click',()=>{
+      snap();
+      const s=newSub('');
+      task.subtasks.push(s);
+      task.open=true;
+      fx.subNew=s.id;
+      save();
+      render();
+      requestAnimationFrame(()=>{
+        const el=document.querySelector(`.task[data-id="${task.id}"] .subtask[data-sub-id="${s.id}"] .sub-text`);
+        if(el){el.focus();document.execCommand('selectAll',false,null);}
+      });
+    });
+    subActions.appendChild(addSubBtn);
+    subWrap.appendChild(subActions);
+  }
+  taskEl.appendChild(subWrap);
+  return taskEl;
+}
+
+function renderSubtask(s,task,section,subWrap){
+  const row=mkEl('div',{class:'subtask'+(fx.subNew===s.id?' fx-in':''),'data-sub-id':s.id});
+  const cb=mkEl('input',{type:'checkbox'});cb.checked=s.done;
+  cb.addEventListener('change',()=>{
+    snap();s.done=cb.checked;
+    if(cfg.autoCompleteFromSubs&&task.subtasks.length){
+      const allDone=task.subtasks.every(x=>x.done);
+      if(task.done!==allDone){task.done=allDone;fx.flip=true;if(allDone)fx.done=task.id;if(cfg.autoSortDone&&allDone){const sec=data.sections.find(sec=>sec.tasks.some(t=>t.id===task.id));if(sec){sec.tasks=sec.tasks.filter(t=>t.id!==task.id);sec.tasks.push(task);}}}
+    }
+    save();render();
+  });
+  cb.addEventListener('contextmenu',e=>{e.preventDefault();openStrikeMenu(e,s);});
+  const txt2=mkEl('div',{class:'sub-text'+(s.done&&s.strike?' done':''),contenteditable:'true'});
+  txt2.textContent=s.text;
+  txt2.addEventListener('blur',()=>{
+    const v=txt2.textContent.trim();
+    if(!v){
+      snap();task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();
+    } else if(v!==s.text){snap();s.text=v;save();}
+  });
+  txt2.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();txt2.blur();}else if(e.key==='Escape'){e.preventDefault();txt2.textContent=s.text;txt2.blur();}});
+  const del=mkEl('button',{class:'sub-del'},[t$('✕')]);
+  del.addEventListener('click',()=>{snap();task.subtasks=task.subtasks.filter(x=>x.id!==s.id);save();render();});
+  row.appendChild(cb);row.appendChild(txt2);row.appendChild(del);
+  return row;
+}
+
+function addSection(){
+  snap();
+  const id=uid();
+  data.sections.push({id,title:'Nova seção',desc:'',color:COLORS[data.sections.length%COLORS.length],tasks:[]});
+  fx.section=id;
+  save();render();
+  requestAnimationFrame(()=>{
+    const t=document.querySelector('.section[data-id="'+id+'"] .section-title');
+    if(t){t.scrollIntoView({behavior:animOff()?'auto':'smooth',block:'center'});t.focus();document.execCommand('selectAll',false,null);}
+  });
+}
+function togglePin(section){
+  snap();
+  if(section.pinned){section.pinned=false;if(typeof section._pinnedFromIndex==='number'){const i=data.sections.findIndex(s=>s.id===section.id);if(i!==-1){const[r]=data.sections.splice(i,1);let ti=section._pinnedFromIndex;if(ti<0)ti=0;if(ti>data.sections.length)ti=data.sections.length;data.sections.splice(ti,0,r);}}delete section._pinnedFromIndex;}
+  else{section._pinnedFromIndex=data.sections.findIndex(s=>s.id===section.id);section.pinned=true;}
+  save();render();
+}
+function swapReal(a,b){if(a<0||b<0||b>=data.sections.length||a>=data.sections.length||a===b)return;snap();[data.sections[a],data.sections[b]]=[data.sections[b],data.sections[a]];save();render();}
+
+// Drag
+const dragState={taskId:null,fromSectionId:null,slotSectionId:null,slotIndex:null};
+let slotEl=null,ghostEl=null;
+function startGhost(text){removeGhost();ghostEl=document.createElement('div');ghostEl.className='drag-ghost';ghostEl.textContent=text;document.body.appendChild(ghostEl);}
+function moveGhost(x,y){if(ghostEl)ghostEl.style.transform='translate('+(x+14)+'px,'+(y+10)+'px)';}
+function removeGhost(){if(ghostEl){ghostEl.remove();ghostEl=null;}}
+document.addEventListener('dragover',e=>{if(ghostEl){e.preventDefault();moveGhost(e.clientX,e.clientY);}});
+function ensureSlot(){if(!slotEl){slotEl=document.createElement('div');slotEl.className='drop-slot';}return slotEl;}
+function clearSlot(){if(slotEl?.parentNode){slotEl.classList.remove('active');slotEl.parentNode.removeChild(slotEl);}dragState.slotSectionId=null;dragState.slotIndex=null;}
+function handleListDragOver(e,taskList,section){
+  if(!dragState.taskId)return;
+  const cards=Array.from(taskList.querySelectorAll('.task:not(.dragging)'));
+  const slot=ensureSlot();let ins=null;
+  if(!cards.length){ins=taskList.querySelector('.empty-hint')||null;}
+  else{for(const c of cards){const r=c.getBoundingClientRect();if(e.clientY<r.top+r.height/2){ins=c;break;}}}
+  if(slot.parentNode===taskList&&slot.nextSibling===ins){slot.classList.add('active');return;}
+  if(ins)taskList.insertBefore(slot,ins);else taskList.appendChild(slot);
+  requestAnimationFrame(()=>slot.classList.add('active'));
+  dragState.slotSectionId=section.id;
+  let idx=0;for(const c of taskList.children){if(c===slot)break;if(c.classList?.contains('task'))idx++;}
+  dragState.slotIndex=idx;
+}
+function handleDrop(taskList,section){
+  if(!dragState.taskId){clearSlot();return;}
+  if(slotEl&&slotEl.parentNode)fx.fromRect={id:dragState.taskId,rect:slotEl.getBoundingClientRect()};
+  moveTask(dragState.taskId,dragState.slotSectionId||section.id,dragState.slotIndex??section.tasks.length);clearSlot();
+}
+function moveTask(taskId,targetSectionId,targetIndex){
+  snap();let found=null;
+  for(const s of data.sections){const i=s.tasks.findIndex(x=>x.id===taskId);if(i!==-1){found=s.tasks[i];s.tasks.splice(i,1);break;}}
+  if(found){const tgt=data.sections.find(s=>s.id===targetSectionId);if(tgt){let ti=targetIndex;if(typeof ti!=='number'||ti<0||ti>tgt.tasks.length)ti=tgt.tasks.length;found.hidden=false;tgt.tasks.splice(ti,0,found);}fx.flip=true;save();render();}
+  else{undoStack.pop();fx.fromRect=null;}
+}
+
+// Context menus
+function closeMenus(){
+  document.querySelectorAll('.context-menu').forEach(m=>m.remove());
+  if(pendingRender)setTimeout(()=>{if(pendingRender)safeRender();},60);
+}
+document.addEventListener('click',closeMenus);
+function openColorMenu(e,section){
+  e.stopPropagation();closeMenus();
+  const menu=mkEl('div',{class:'context-menu',style:'left:'+e.clientX+'px;top:'+e.clientY+'px'});
+  const row=mkEl('div',{class:'color-row'});
+  COLORS.forEach(c=>{const sw=mkEl('div',{class:'color-swatch',style:'background:'+c});sw.addEventListener('click',ev=>{ev.stopPropagation();snap();section.color=c;closeMenus();save();render();});row.appendChild(sw);});
+  menu.appendChild(row);document.body.appendChild(menu);
+}
+function openSectionMenu(e,section){
+  closeMenus();
+  const menu=mkEl('div',{class:'context-menu',style:'left:'+e.clientX+'px;top:'+e.clientY+'px'});
+  const add=(label,fn)=>{const b=mkEl('button',{},[t$(label)]);b.addEventListener('click',fn);menu.appendChild(b);};
+  add('✏ Editar título',()=>{const t=document.querySelector('.section[data-id="'+section.id+'"] .section-title');closeMenus();if(t){t.focus();document.execCommand('selectAll',false,null);}});
+  add('🎨 Mudar cor',ev=>openColorMenu(ev,section));
+  menu.appendChild(mkEl('hr'));
+  add('🗑 Excluir seção',()=>{closeMenus();if(confirm('Excluir esta seção?')){snap();data.sections=data.sections.filter(s=>s.id!==section.id);save();render();}});
+  document.body.appendChild(menu);
+}
+function openStrikeMenu(e,item){
+  closeMenus();
+  const menu=mkEl('div',{class:'context-menu',style:'left:'+e.clientX+'px;top:'+e.clientY+'px'});
+  const add=(label,fn)=>{const b=mkEl('button',{},[t$(label)]);b.addEventListener('click',fn);menu.appendChild(b);};
+  add(item.strike?'✓ Riscar ao concluir (ativo)':'Riscar ao concluir',()=>{item.strike=true;closeMenus();save();render();});
+  add(!item.strike?'✓ Não riscar (ativo)':'Não riscar ao concluir',()=>{item.strike=false;closeMenus();save();render();});
+  document.body.appendChild(menu);
+}
+
+// ===== 2.0: Arquivo de salvamento fixo =====
+const fsSupported=('showSaveFilePicker' in window)&&('showOpenFilePicker' in window)&&('indexedDB' in window);
+let fileHandle=null, filePerm='none', fileError='', lastFileSave=0;
+let fileTimer=null, fileWriting=false, fileWriteAgain=false;
+const JSON_TYPES=[{description:'Lista de tarefas (.json)',accept:{'application/json':['.json']}}];
+
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('controleTarefasDB',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const q=db.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function idbSet(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+async function idbDel(k){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+
+function fileActive(){return !!fileHandle&&filePerm==='granted'&&!fileError;}
+function fileStatusLabel(){
+  if(!fileHandle)return 'Desligado. As tarefas ficam guardadas só no Chrome.';
+  const n='"'+fileHandle.name+'"';
+  if(filePerm!=='granted')return 'Conectado a '+n+', mas o navegador precisa de permissão. Clique em Reconectar.';
+  if(fileError)return 'Erro ao salvar em '+n+': '+fileError;
+  if(!lastFileSave)return 'Ativo: salvando em '+n+'.';
+  const d=new Date(lastFileSave);
+  return 'Ativo: salvando em '+n+' · última gravação às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+}
+function fileStatusState(){if(!fileHandle)return 'off';if(filePerm!=='granted'||fileError)return 'warn';return 'ok';}
+function updateFileStatus(){
+  const el=document.getElementById('fileStatusText');if(el)el.textContent=fileStatusLabel();
+  const dot=document.getElementById('fileStatusDot');if(dot)dot.className='status-dot '+fileStatusState();
+}
+
+function scheduleFileWrite(){
+  if(!fileHandle||filePerm!=='granted')return;
+  clearTimeout(fileTimer);
+  fileTimer=setTimeout(writeFile,600);
+}
+async function writeFile(){
+  const h=fileHandle;
+  if(!h||filePerm!=='granted')return;
+  if(fileWriting){fileWriteAgain=true;return;}
+  fileWriting=true;
+  const hadError=!!fileError;
+  try{
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(data,null,2));
+    await w.close();
+    if(h!==fileHandle)return; // desconectado durante a gravação
+    lastFileSave=Date.now();fileError='';
+    try{localStorage.setItem('controleTarefasLastExport',String(lastFileSave));localStorage.setItem('controleTarefasEditsSinceExport','0');}catch(e){}
+    if(hadError)renderBackupWarning();
+  }catch(e){
+    if(h===fileHandle){
+      try{filePerm=await h.queryPermission({mode:'readwrite'});}catch(_){}
+      fileError=filePerm==='granted'?(e&&e.message?e.message:'falha ao gravar'):'';
+      renderBackupWarning();
+    }
+  }finally{
+    fileWriting=false;
+    updateFileStatus();
+    if(fileWriteAgain){fileWriteAgain=false;writeFile();}
+  }
+}
+// Se a lista do navegador estiver vazia (padrão), oferece carregar do arquivo antes de gravar nele
+async function syncAfterConnect(){
+  if(loadedFromDefaults){
+    try{
+      const p=JSON.parse(await (await fileHandle.getFile()).text());
+      if(p&&Array.isArray(p.sections)&&confirm('As tarefas deste navegador estão vazias, mas o arquivo de salvamento tem '+p.sections.length+' seção(ões).\n\nOK: carregar as tarefas do arquivo.\nCancelar: manter a lista atual (o arquivo será substituído por ela).')){
+        snap();data=p;save();render();flashMessage('Tarefas carregadas do arquivo');return;
+      }
+    }catch(e){}
+  }
+  await writeFile();
+}
+async function chooseSaveFile(){
+  if(!fsSupported)return;
+  let h;
+  try{h=await window.showSaveFilePicker({suggestedName:'controle-de-tarefas.json',types:JSON_TYPES});}
+  catch(e){if(e.name!=='AbortError')alert('Não foi possível escolher o arquivo: '+e.message);return;}
+  fileHandle=h;fileError='';lastFileSave=0;
+  try{filePerm=await h.queryPermission({mode:'readwrite'});}catch(e){filePerm='granted';}
+  try{await idbSet('fileHandle',h);}catch(e){}
+  loadedFromDefaults=false; // aqui a intenção é gravar a lista atual
+  await writeFile();
+  renderPanel();renderBackupWarning();
+  if(fileActive())flashMessage('Arquivo de salvamento conectado');
+}
+async function openExistingFile(){
+  if(!fsSupported)return;
+  let h;
+  try{[h]=await window.showOpenFilePicker({types:JSON_TYPES,multiple:false});}
+  catch(e){if(e.name!=='AbortError')alert('Não foi possível abrir o arquivo: '+e.message);return;}
+  let perm='prompt';
+  try{perm=await h.requestPermission({mode:'readwrite'});}catch(e){}
+  let p;
+  try{p=JSON.parse(await (await h.getFile()).text());}catch(e){alert('Não foi possível ler o arquivo: '+e.message);return;}
+  if(!p||!Array.isArray(p.sections)){alert('Arquivo inválido.');return;}
+  if(!confirm('Carregar as '+p.sections.length+' seção(ões) deste arquivo?\n\nAs tarefas atuais serão substituídas (Ctrl+Z desfaz).'))return;
+  fileHandle=h;filePerm=perm;fileError='';lastFileSave=0;
+  try{await idbSet('fileHandle',h);}catch(e){}
+  snap();data=p;save();render();
+  flashMessage(perm==='granted'?'Arquivo carregado e conectado':'Arquivo carregado. Clique em Reconectar para salvar nele');
+}
+async function reconnectFile(){
+  if(!fileHandle)return;
+  try{filePerm=await fileHandle.requestPermission({mode:'readwrite'});}catch(e){}
+  if(filePerm==='granted'){fileError='';await syncAfterConnect();if(fileActive())flashMessage('Arquivo reconectado');}
+  renderBackupWarning();
+  if(activePanel==='settings')renderPanel();
+}
+async function disconnectFile(){
+  clearTimeout(fileTimer);
+  fileHandle=null;filePerm='none';fileError='';lastFileSave=0;
+  try{await idbDel('fileHandle');}catch(e){}
+  renderPanel();renderBackupWarning();flashMessage('Arquivo desconectado');
+}
+async function initFileSync(){
+  if(!fsSupported)return;
+  try{
+    const h=await idbGet('fileHandle');
+    if(!h)return;
+    fileHandle=h;
+    filePerm=await h.queryPermission({mode:'readwrite'});
+    if(filePerm==='granted')await syncAfterConnect();
+  }catch(e){}
+  renderBackupWarning();updateFileStatus();
+  if(activePanel==='settings')renderPanel();
+}
+
+// Backup
+function trackEditForBackup(){
+  if(!cfg.autoBackupEdits)return;
+  if(fileActive())return; // o arquivo de salvamento já é o backup
+  try{let e=parseInt(localStorage.getItem('controleTarefasEditsSinceExport')||'0',10)+1;localStorage.setItem('controleTarefasEditsSinceExport',String(e));if(e>=cfg.autoBackupEdits)exportJSON(true);}catch(e){}
+}
+function exportJSON(isAuto){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=(isAuto?'backup-auto-':'controle-de-tarefas-')+todayKey()+'.json';a.click();URL.revokeObjectURL(url);
+  try{localStorage.setItem('controleTarefasLastExport',Date.now().toString());localStorage.setItem('controleTarefasEditsSinceExport','0');}catch(e){}
+  renderBackupWarning();if(isAuto)flashMessage('Backup automático salvo');
+}
+function importJSON(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p?.sections){snap();data=p;save();render();flashMessage('Dados importados com sucesso');}else alert('Arquivo inválido.');}catch(err){alert('Erro: '+err.message);}};
+  reader.readAsText(file);event.target.value='';
+}
+function renderBackupWarning(){
+  const wrap=document.getElementById('backupWarningWrap');if(!wrap)return;wrap.innerHTML='';
+  // Arquivo de salvamento conectado mas sem permissão ou com erro
+  if(fileHandle&&(filePerm!=='granted'||fileError)){
+    const msg=filePerm!=='granted'?'Arquivo de salvamento aguardando permissão.':'Erro ao salvar no arquivo.';
+    const box=mkEl('div',{class:'backup-warning'},[mkEl('span',{},[t$('⚠ '+msg)])]);
+    const btn=mkEl('button',{},[t$(filePerm!=='granted'?'Reconectar':'Escolher arquivo')]);
+    btn.addEventListener('click',e=>{e.stopPropagation();if(filePerm!=='granted')reconnectFile();else chooseSaveFile();});
+    box.appendChild(btn);wrap.appendChild(box);
+    return;
+  }
+  if(fileActive())return;
+  if(!cfg.warnAfterDays)return;
+  try{
+    const last=localStorage.getItem('controleTarefasLastExport');
+    const dismissed=localStorage.getItem('controleTarefasWarningDismissed');
+    const days=(Date.now()-(last?parseInt(last,10):0))/86400000;
+    if(!last||days>=cfg.warnAfterDays){
+      if(dismissed&&(Date.now()-parseInt(dismissed,10))<86400000)return;
+      const msg=!last?'Sem backup ainda.':('Backup há '+Math.floor(days)+' dias.');
+      const box=mkEl('div',{class:'backup-warning'},[mkEl('span',{},[t$('⚠ '+msg)])]);
+      const btn=mkEl('button',{},[t$('Exportar')]);btn.addEventListener('click',()=>exportJSON(false));box.appendChild(btn);
+      const dis=mkEl('button',{class:'dismiss',title:'Adiar 24h'},[t$('✕')]);dis.addEventListener('click',()=>{try{localStorage.setItem('controleTarefasWarningDismissed',Date.now().toString());}catch(e){}wrap.innerHTML='';});
+      box.appendChild(dis);wrap.appendChild(box);
+    }
+  }catch(e){}
+}
+
+// Título principal (2.0: entra no Ctrl+Z e Enter confirma)
+const mainTitleEl=document.getElementById('mainTitle');
+mainTitleEl.addEventListener('blur',()=>{
+  const v=mainTitleEl.textContent.trim();
+  const shown=data.title||DEFAULT_TITLE;
+  if(v!==shown){snap();data.title=v;save();}
+  mainTitleEl.textContent=data.title||DEFAULT_TITLE;
+});
+mainTitleEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mainTitleEl.blur();}else if(e.key==='Escape'){e.preventDefault();mainTitleEl.textContent=data.title||DEFAULT_TITLE;mainTitleEl.blur();}});
+
+// Início
+load();loadCfg();applyTheme();applyRepeatResets();render();renderBackupWarning();
+initFileSync();
+
+// 2.0: verificação a cada minuto, mas só redesenha se algo mudou (repetição reiniciada ou virada do dia)
+let lastDay=todayKey();
+function tick(){
+  const changed=applyRepeatResets();
+  const day=todayKey();
+  if(changed||day!==lastDay){lastDay=day;safeRender();}
+}
+setInterval(tick,60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+</script>
+</body>
+</html>
