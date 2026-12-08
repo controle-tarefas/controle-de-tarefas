@@ -9,7 +9,9 @@
 :root {
   --bg:#1e1e1e; --bg2:#252525; --bg3:#2b2b2b;
   --border:#3a3a3a; --text:#e8e8e8; --text-dim:#999;
-  --accent:#4caf50; --topbar:#2d6cdf;
+  --accent:#4caf50; --topbar:#2c2c2e;
+  --field:var(--bg);
+  --topbar-text:#fff; --topbar-btn:rgba(255,255,255,0.15); --topbar-btn-hover:rgba(255,255,255,0.3); --topbar-btn-on:rgba(255,255,255,0.35); --topbar-line:rgba(255,255,255,0.5);
   --font-size:13px;
   /* density vars */
   --d-sec-pad:8px 12px 6px 12px;
@@ -26,14 +28,51 @@
 :root.purple body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg transform='translate%2840 30%29 rotate%2812%29 scale%281.0%29' opacity='0.9'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28250 70%29 rotate%28-18%29 scale%280.6%29' opacity='0.6'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28340 230%29 rotate%288%29 scale%281.2%29' opacity='0.8'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28120 250%29 rotate%28-10%29 scale%280.7%29' opacity='0.55'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28210 360%29 rotate%2820%29 scale%280.9%29' opacity='0.7'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%2820 340%29 rotate%28-25%29 scale%280.5%29' opacity='0.5'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3Cg transform='translate%28380 20%29 rotate%2815%29 scale%280.45%29' opacity='0.5'%3E%3Cpath d='M12 0 L2 22 H10 L6 40 L22 14 H13 L19 0 Z' fill='%23c4a5ff'/%3E%3C/g%3E%3C/svg%3E"); background-size:420px 420px; opacity:0.07; animation:boltGlow 7s ease-in-out infinite; }
 @keyframes boltGlow { 0%,100% { opacity:0.06; } 50% { opacity:0.11; } }
 :root.purple.no-anim body::before { animation:none; }
-:root.purple .container { position:relative; z-index:1; }
 :root.purple .topbar { background:linear-gradient(90deg,#5b21b6,#7c3aed 55%,#a21caf); }
 :root.purple .section { background:rgba(31,22,48,0.9); }
 :root.purple .grid { box-shadow:0 0 0 1px rgba(167,139,250,0.08), 0 8px 30px rgba(76,29,149,0.25); }
 :root.purple .add-task-input:focus { box-shadow:0 0 0 2px rgba(167,139,250,0.2); }
 :root.purple .drop-slot { background:rgba(167,139,250,0.15); }
 :root.purple .focus-pill { background:#7c3aed; }
-:root.light { --bg:#f0f0f0; --bg2:#fff; --bg3:#f7f7f7; --border:#d0d0d0; --text:#1a1a1a; --text-dim:#666; --accent:#2e7d32; --topbar:#1a56c4; }
+:root.gray { --bg:#aeb3ba; --bg2:#d7dade; --bg3:#c9cdd3; --border:#9ea4ad; --text:#1d2127; --text-dim:#4f5661; --accent:#2e7d32; --topbar:#4b5563; --field:#e6e8eb; }
+/* Temas claros (branco e cinza): amarelos legíveis */
+:root.light .backup-warning button,:root.gray .backup-warning button { color:#9a4a00; background:rgba(251,140,0,0.15); }
+:root.light .repeat-date-input,:root.gray .repeat-date-input { color:#9a4a00; }
+:root.light .repeat-select.active-repeat,:root.gray .repeat-select.active-repeat { color:#1a56c4; }
+/* Tema cinza: meio-termo entre claro e escuro, com cortezinhos escuros passando devagar no fundo */
+:root.gray body::before { content:''; position:fixed; inset:-360px; pointer-events:none; z-index:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cline x1='30' y1='60' x2='56' y2='34' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='1'/%3E%3Cline x1='140' y1='40' x2='154' y2='26' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.7'/%3E%3Cline x1='250' y1='110' x2='284' y2='76' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.9'/%3E%3Cline x1='70' y1='200' x2='88' y2='182' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.6'/%3E%3Cline x1='190' y1='230' x2='218' y2='202' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='1'/%3E%3Cline x1='300' y1='300' x2='316' y2='284' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.7'/%3E%3Cline x1='20' y1='330' x2='50' y2='300' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.8'/%3E%3Cline x1='330' y1='170' x2='342' y2='158' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.6'/%3E%3Cline x1='110' y1='300' x2='120' y2='290' stroke='%234a5059' stroke-width='2' stroke-linecap='round' opacity='0.5'/%3E%3C/svg%3E"); background-size:360px 360px; opacity:0.16; animation:cutsDrift 90s linear infinite; }
+@keyframes cutsDrift { from { transform:translate(0,0); } to { transform:translate(360px,-360px); } }
+:root.gray.no-anim body::before { animation:none; }
+:root.gray .grid { box-shadow:0 6px 24px rgba(30,35,45,0.18); }
+:root.gray .add-task-input:focus { box-shadow:0 0 0 2px rgba(46,125,50,0.18); }
+:root.ocean { --bg:#0b1a25; --bg2:#102536; --bg3:#163044; --border:#21425a; --text:#e5f2f9; --text-dim:#8cb2c7; --accent:#4fc3f7; --topbar:#0f5b80; }
+:root.forest { --bg:#0e1912; --bg2:#14231a; --bg3:#1a2d21; --border:#2a4434; --text:#e6f2e9; --text-dim:#92b39c; --accent:#66bb6a; --topbar:#25622f; }
+:root.night { --bg:#0a0f1f; --bg2:#101832; --bg3:#16203e; --border:#263159; --text:#e7eaf7; --text-dim:#959fc4; --accent:#8c9eff; --topbar:#25318a; }
+/* Temas com detalhe no fundo: o conteúdo fica por cima */
+:root.purple .container,:root.gray .container,:root.ocean .container,:root.forest .container,:root.night .container { position:relative; z-index:1; }
+:root.ocean body::before,:root.forest body::before,:root.night body::before { content:''; position:fixed; pointer-events:none; z-index:0; }
+/* Oceano: bolhinhas subindo devagar */
+:root.ocean body { background:radial-gradient(1100px 600px at 80% -10%, rgba(79,195,247,0.14), transparent 60%), var(--bg); background-attachment:fixed; }
+:root.ocean body::before { inset:-300px 0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Ccircle cx='40' cy='50' r='6' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.9'/%3E%3Ccircle cx='150' cy='120' r='3' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.7'/%3E%3Ccircle cx='250' cy='40' r='9' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.8'/%3E%3Ccircle cx='90' cy='230' r='4' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.6'/%3E%3Ccircle cx='210' cy='210' r='7' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.9'/%3E%3Ccircle cx='280' cy='280' r='3' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.6'/%3E%3Ccircle cx='20' cy='170' r='10' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.7'/%3E%3Ccircle cx='130' cy='280' r='5' fill='none' stroke='%237fd3ff' stroke-width='1.6' opacity='0.8'/%3E%3C/svg%3E"); background-size:300px 300px; opacity:0.16; animation:bubblesUp 40s linear infinite; }
+@keyframes bubblesUp { from { transform:translateY(0); } to { transform:translateY(-300px); } }
+:root.ocean .topbar { background:linear-gradient(90deg,#0b4a6b,#0f6b91 60%,#138bb0); }
+:root.ocean .section { background:rgba(16,37,54,0.9); }
+/* Floresta: folhinhas caindo com vento */
+:root.forest body { background:radial-gradient(1000px 600px at 10% 110%, rgba(102,187,106,0.12), transparent 60%), var(--bg); background-attachment:fixed; }
+:root.forest body::before { inset:-360px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg transform='translate%2840 60%29 rotate%2825%29 scale%281%29' opacity='0.9'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate%28200 40%29 rotate%28-30%29 scale%280.7%29' opacity='0.7'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate%28300 170%29 rotate%2860%29 scale%281.1%29' opacity='0.85'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate%28110 220%29 rotate%28-10%29 scale%280.8%29' opacity='0.75'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate%28240 300%29 rotate%28140%29 scale%280.9%29' opacity='0.9'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3Cg transform='translate%2830 320%29 rotate%2880%29 scale%280.6%29' opacity='0.6'%3E%3Cpath d='M0 0 C6 -10 18 -10 22 0 C18 10 6 10 0 0 Z' fill='%238fd19e'/%3E%3Cpath d='M0 0 L20 0' stroke='%232e6b3c' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"); background-size:360px 360px; opacity:0.12; animation:leavesFall 70s linear infinite; }
+@keyframes leavesFall { from { transform:translate(0,0); } to { transform:translate(-360px,360px); } }
+:root.forest .topbar { background:linear-gradient(90deg,#1b4d24,#26672f 60%,#3a7d3a); }
+:root.forest .section { background:rgba(20,35,26,0.9); }
+/* Noite: estrelinhas piscando */
+:root.night body { background:radial-gradient(1200px 700px at 50% -20%, rgba(140,158,255,0.13), transparent 60%), var(--bg); background-attachment:fixed; }
+:root.night body::before { inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Ccircle cx='30' cy='40' r='1.4' fill='%23ffffff' opacity='0.9'/%3E%3Ccircle cx='120' cy='20' r='1' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='200' cy='80' r='1.6' fill='%23ffffff' opacity='1'/%3E%3Ccircle cx='290' cy='30' r='1.1' fill='%23ffffff' opacity='0.8'/%3E%3Ccircle cx='60' cy='150' r='1' fill='%23ffffff' opacity='0.6'/%3E%3Ccircle cx='160' cy='170' r='1.3' fill='%23ffffff' opacity='0.9'/%3E%3Ccircle cx='260' cy='200' r='1' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='20' cy='260' r='1.5' fill='%23ffffff' opacity='0.9'/%3E%3Ccircle cx='110' cy='290' r='1' fill='%23ffffff' opacity='0.6'/%3E%3Ccircle cx='230' cy='300' r='1.2' fill='%23ffffff' opacity='0.8'/%3E%3Cpath d='M250 114 L251.4 118.6 L256 120 L251.4 121.4 L250 126 L248.6 121.4 L244 120 L248.6 118.6 Z' fill='%23dfe6ff' opacity='0.9'/%3E%3Cpath d='M80 214 L81.4 218.6 L86 220 L81.4 221.4 L80 226 L78.6 221.4 L74 220 L78.6 218.6 Z' fill='%23dfe6ff' opacity='0.8'/%3E%3C/svg%3E"); background-size:320px 320px; opacity:0.22; animation:starsTwinkle 5s ease-in-out infinite; }
+@keyframes starsTwinkle { 0%,100% { opacity:0.14; } 50% { opacity:0.3; } }
+:root.night .topbar { background:linear-gradient(90deg,#1a2370,#26338f 60%,#3a3fa8); }
+:root.night .section { background:rgba(16,24,50,0.9); }
+:root.ocean.no-anim body::before,:root.forest.no-anim body::before,:root.night.no-anim body::before { animation:none; }
+:root.light { --bg:#f0f0f0; --bg2:#fff; --bg3:#f7f7f7; --border:#d0d0d0; --text:#1a1a1a; --text-dim:#666; --accent:#2e7d32; --topbar:#ffffff;
+  --topbar-text:#1f2328; --topbar-btn:rgba(0,0,0,0.06); --topbar-btn-hover:rgba(0,0,0,0.12); --topbar-btn-on:rgba(0,0,0,0.14); --topbar-line:rgba(0,0,0,0.25); }
+:root.light .topbar { box-shadow:0 1px 0 #d8d8d8, 0 2px 8px rgba(0,0,0,0.06); }
 /* density: compact */
 :root.density-compact {
   --d-sec-pad:5px 10px 4px 10px;
@@ -70,16 +109,16 @@
 :root.focus .task:hover .task-del-btn,
 :root.focus .task:focus-within .task-btn,
 :root.focus .task:focus-within .task-del-btn { opacity:1; pointer-events:auto; }
-.focus-pill { display:none; font-size:10px; font-weight:700; letter-spacing:0.6px; color:#fff; background:var(--topbar); border-radius:10px; padding:2px 8px; margin-left:10px; vertical-align:middle; }
+.focus-pill { display:none; font-size:10px; font-weight:700; letter-spacing:0.6px; color:var(--topbar-text); background:var(--topbar); box-shadow:0 0 0 1px var(--border); border-radius:10px; padding:2px 8px; margin-left:10px; vertical-align:middle; }
 :root.focus .focus-pill { display:inline-block; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; min-height:100vh; font-size:var(--font-size); }
-.topbar { background:var(--topbar); height:36px; display:flex; align-items:center; padding:0 12px; gap:8px; position:sticky; top:0; z-index:50; box-shadow:0 1px 6px rgba(0,0,0,0.25); }
-.topbar-btn { background:rgba(255,255,255,0.15); border:none; color:white; width:26px; height:26px; border-radius:4px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.topbar-btn:hover { background:rgba(255,255,255,0.3); }
-.topbar-btn.active { background:rgba(255,255,255,0.35); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.5); }
-.topbar .title { color:white; font-weight:600; margin-right:auto; font-size:14px; }
-.topbar .title .ver { font-size:10px; font-weight:600; opacity:0.7; margin-left:6px; padding:1px 5px; border-radius:8px; background:rgba(255,255,255,0.15); vertical-align:middle; }
+.topbar { background:var(--topbar); height:36px; display:flex; align-items:center; padding:0 12px; gap:8px; position:sticky; top:0; z-index:50; box-shadow:0 1px 0 rgba(255,255,255,0.05), 0 1px 6px rgba(0,0,0,0.25); }
+.topbar-btn { background:var(--topbar-btn); border:none; color:var(--topbar-text); width:26px; height:26px; border-radius:4px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.topbar-btn:hover { background:var(--topbar-btn-hover); }
+.topbar-btn.active { background:var(--topbar-btn-on); box-shadow:inset 0 0 0 1px var(--topbar-line); }
+.topbar .title { color:var(--topbar-text); font-weight:600; margin-right:auto; font-size:14px; }
+.topbar .title .ver { font-size:10px; font-weight:600; opacity:0.7; margin-left:6px; padding:1px 5px; border-radius:8px; background:var(--topbar-btn); vertical-align:middle; }
 .container { padding:16px; max-width:1600px; margin:0 auto; }
 .main-title-row { display:flex; align-items:center; margin:4px 0 16px 4px; }
 h1.main-title { font-size:20px; outline:none; }
@@ -140,15 +179,15 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .repeat-icon { color:#7fb8f5; font-size:12px; margin-left:2px; }
 .task-meta-row { display:flex; align-items:center; gap:5px; margin-top:4px; flex-wrap:wrap; padding-left:20px; }
 .task-meta-row.collapsed { display:none; }
-.task-date { background:var(--bg); border:1px solid var(--border); color:var(--text-dim); font-size:11px; border-radius:4px; padding:2px 4px; }
+.task-date { background:var(--field); border:1px solid var(--border); color:var(--text-dim); font-size:11px; border-radius:4px; padding:2px 4px; }
 .task-date.overdue { border-color:#ff4d4d; color:#ff8a8a; }
-.task-priority { font-size:11px; border-radius:4px; padding:2px 5px; border:none; cursor:pointer; font-weight:600; background:var(--bg); color:var(--text-dim); }
+.task-priority { font-size:11px; border-radius:4px; padding:2px 5px; border:none; cursor:pointer; font-weight:600; background:var(--field); color:var(--text-dim); }
 .priority-alta { background:#5c2020 !important; color:#ff8a8a !important; }
 .priority-media { background:#5c4a1a !important; color:#ffd27a !important; }
 .priority-baixa { background:#1f4a2a !important; color:#8fe3a0 !important; }
-.repeat-select { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid var(--border); cursor:pointer; background:var(--bg); color:var(--text-dim); }
+.repeat-select { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid var(--border); cursor:pointer; background:var(--field); color:var(--text-dim); }
 .repeat-select.active-repeat { border-color:#1e88e5; color:#7fb8f5; }
-.repeat-date-input { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid #fb8c00; background:var(--bg); color:#ffc94d; }
+.repeat-date-input { font-size:11px; border-radius:4px; padding:2px 4px; border:1px solid #fb8c00; background:var(--field); color:#ffc94d; }
 .task-btn { background:none; border:1px solid var(--border); color:var(--text-dim); width:22px; height:22px; border-radius:4px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; }
 .task-btn:hover { color:var(--text); border-color:var(--text-dim); }
 .task-btn.active { color:var(--accent); border-color:var(--accent); }
@@ -169,9 +208,9 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .add-subtask-btn:hover { color:var(--accent); }
 /* Add row */
 .add-task-row { padding:var(--d-add-pad); border-top:1px solid var(--border); display:flex; gap:5px; align-items:center; }
-.add-task-input { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:5px 7px; font-size:var(--font-size); outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+.add-task-input { flex:1; background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:5px 7px; font-size:var(--font-size); outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
 .add-task-input:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(76,175,80,0.15); }
-.add-task-send-btn { background:var(--bg); border:1px solid var(--border); color:var(--text-dim); width:28px; height:28px; border-radius:5px; cursor:pointer; font-size:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.add-task-send-btn { background:var(--field); border:1px solid var(--border); color:var(--text-dim); width:28px; height:28px; border-radius:5px; cursor:pointer; font-size:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 .add-task-send-btn:hover { color:var(--accent); border-color:var(--accent); }
 /* Ocultas: rodapé de cada seção */
 .hidden-footer { border-top:1px dashed var(--border); padding:3px 8px; }
@@ -182,7 +221,7 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .hidden-list { padding:2px 8px 8px 8px; display:flex; flex-direction:column; gap:var(--d-task-gap); }
 .hidden-list-head { display:flex; align-items:center; gap:6px; padding:2px 0 2px 2px; }
 .hidden-list-head .hl-title { font-size:11px; color:var(--text-dim); margin-right:auto; }
-.hl-btn { font-size:11px; border-radius:4px; padding:2px 8px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); cursor:pointer; }
+.hl-btn { font-size:11px; border-radius:4px; padding:2px 8px; border:1px solid var(--border); background:var(--field); color:var(--text-dim); cursor:pointer; }
 .hl-btn:hover { color:var(--accent); border-color:var(--accent); }
 .hl-btn.danger:hover { color:#ff6b6b; border-color:#ff6b6b; }
 .hidden-list .task { opacity:0.6; }
@@ -202,10 +241,12 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 /* Settings */
 .settings-panel { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:14px; }
 .settings-panel h2 { font-size:15px; margin:0 0 12px 0; }
-.settings-tabs { display:flex; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.settings-tabs { display:flex; gap:4px; margin-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; position:relative; }
+.tab-indicator { position:absolute; left:0; top:0; height:2px; width:0; background:var(--accent); border-radius:2px; pointer-events:none; }
+.settings-viewport { position:relative; overflow:hidden; }
 .settings-tab { background:none; border:none; color:var(--text-dim); padding:6px 14px; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
 .settings-tab:hover { color:var(--text); }
-.settings-tab.active { color:var(--text); border-bottom-color:var(--accent); }
+.settings-tab.active { color:var(--text); }
 .setting-row { display:flex; align-items:center; gap:10px; padding:var(--d-cfg-pad); border-bottom:1px solid var(--border); }
 .setting-row:last-child { border-bottom:none; }
 .setting-label { font-size:13px; color:var(--text); }
@@ -220,8 +261,8 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .toggle-track:before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:white; border-radius:50%; transition:transform 0.2s; }
 .toggle input:checked + .toggle-track:before { transform:translateX(16px); }
 .toggle.disabled-toggle .toggle-track { opacity:0.4; cursor:not-allowed; }
-.setting-select { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; }
-.setting-btn { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; white-space:nowrap; }
+.setting-select { background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; }
+.setting-btn { background:var(--field); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; white-space:nowrap; }
 .setting-btn:hover { border-color:var(--accent); color:var(--accent); }
 .setting-btn.danger:hover { border-color:#ff6b6b; color:#ff6b6b; }
 /* Drag */
@@ -229,7 +270,7 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .drop-slot { height:0; border-radius:6px; background:rgba(76,175,80,0.15); border:1.5px dashed var(--accent); margin:0; opacity:0; transition:height 0.15s ease,opacity 0.15s ease,margin 0.15s ease; overflow:hidden; }
 .drop-slot.active { height:38px; opacity:1; margin:2px 0; }
 .empty-hint { color:var(--text-dim); font-size:12px; text-align:center; padding:10px 0; opacity:0.6; }
-.save-indicator { position:fixed; bottom:14px; right:14px; background:var(--topbar); color:white; font-size:12px; padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(6px); transition:opacity 0.3s ease, transform 0.3s ease; pointer-events:none; z-index:999; }
+.save-indicator { position:fixed; bottom:14px; right:14px; background:var(--topbar); color:var(--topbar-text); box-shadow:0 0 0 1px var(--border), 0 4px 14px rgba(0,0,0,0.25); font-size:12px; padding:5px 11px; border-radius:14px; opacity:0; transform:translateY(6px); transition:opacity 0.3s ease, transform 0.3s ease; pointer-events:none; z-index:999; }
 .save-indicator.show { opacity:1; transform:none; }
 .backup-warning { position:fixed; bottom:14px; left:14px; background:var(--bg2); border:1px solid #fb8c00; color:var(--text); font-size:10px; padding:4px 7px; border-radius:6px; display:flex; align-items:center; gap:5px; z-index:999; }
 .backup-warning button { background:rgba(251,140,0,0.2); border:1px solid #fb8c00; color:#ffc94d; font-size:10px; padding:2px 6px; border-radius:4px; cursor:pointer; }
@@ -250,6 +291,78 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .fx-in { animation:fxIn 0.28s ease-out; }
 .fx-out { animation:fxOut 0.22s ease-in forwards; pointer-events:none; }
 .fx-done .task-checkbox { animation:cbPop 0.28s ease-out; }
+/* Vendo a lista de outra pessoa (só leitura) */
+:root.viewing-other #grid,:root.viewing-other .main-title-row,:root.viewing-other .add-section-btn { display:none !important; }
+.other-banner { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 16px 4px; }
+.other-banner .ob-title { font-size:20px; font-weight:700; }
+.other-banner .ob-badge { font-size:10px; font-weight:700; letter-spacing:0.6px; color:var(--topbar-text); background:var(--topbar); box-shadow:0 0 0 1px var(--border); border-radius:10px; padding:2px 8px; }
+.other-banner .ob-sub { font-size:12px; color:var(--text-dim); margin-right:auto; }
+.other-banner .ob-sub.err { color:#ff8a8a; }
+.other-grid .task { cursor:default; }
+.other-grid .task-text { cursor:text; }
+.other-grid .ro-subs-btn { margin:3px 0 0 21px; background:none; border:none; padding:0; font-size:11px; color:var(--text-dim); cursor:pointer; }
+.other-grid .ro-subs-btn:hover { color:var(--text); }
+.other-grid .subtasks { display:flex; }
+.btn-pair { display:flex; gap:6px; flex-shrink:0; }
+.context-menu .menu-title { font-size:10px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; color:var(--text-dim); padding:8px 12px 4px; }
+.context-menu .menu-empty { font-size:12px; color:var(--text-dim); padding:6px 12px 8px; }
+.context-menu .menu-strong { font-weight:600; }
+.context-menu .menu-current { color:var(--accent); }
+/* Atalhos do teclado (lista recolhível) */
+.shortcuts { border-bottom:1px solid var(--border); }
+.shortcuts-head { display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; padding:9px 0; cursor:pointer; color:var(--text); text-align:left; }
+.shortcuts-head .chev { display:inline-flex; color:var(--text-dim); transition:transform 0.2s ease; }
+.shortcuts.open .shortcuts-head .chev { transform:rotate(90deg); }
+.shortcuts-hint { margin-left:auto; font-size:11px; color:var(--text-dim); }
+.shortcuts-list { display:none; padding:2px 0 10px 19px; }
+.shortcuts.open .shortcuts-list { display:grid; grid-template-columns:auto 1fr; gap:7px 16px; align-items:center; }
+.shortcut { display:contents; }
+.shortcut .keys { white-space:nowrap; color:var(--text-dim); font-size:11px; }
+.shortcut .what { font-size:12px; color:var(--text); }
+kbd { display:inline-block; min-width:22px; text-align:center; font-family:inherit; font-size:11px; font-weight:600; color:var(--text); background:var(--field); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:2px 6px; }
+:root.no-anim .shortcuts-head .chev { transition:none; }
+/* Aba Aplicativo: cartão do topo */
+.app-hero { display:flex; align-items:center; gap:14px; padding:4px 0 14px 0; }
+.app-hero-icon { flex-shrink:0; line-height:0; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.25)); }
+.app-hero-name { font-size:16px; font-weight:700; }
+.app-hero-sub { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--text-dim); margin-top:3px; }
+.app-hero-ver { font-weight:600; color:var(--text); margin-right:8px; }
+.app-hero-sub .status-dot { margin-right:3px; }
+.url-chip { display:inline-block; margin-top:6px; font-size:11px; font-family:Consolas,'Courier New',monospace; color:var(--text); background:var(--field); border:1px solid var(--border); border-radius:4px; padding:2px 7px; user-select:all; }
+/* Aviso de lançamento */
+@keyframes launchFade { from { opacity:0; } to { opacity:1; } }
+@keyframes launchPop { from { opacity:0; transform:translateY(14px) scale(0.97); } to { opacity:1; transform:none; } }
+.launch-overlay { position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; padding:20px; animation:launchFade 0.2s ease-out; }
+.launch-overlay.closing { opacity:0; transition:opacity 0.2s ease; }
+.launch-card { width:100%; max-width:580px; max-height:86vh; overflow:auto; background:var(--bg2); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:24px 26px 20px; box-shadow:0 20px 60px rgba(0,0,0,0.45); animation:launchPop 0.32s cubic-bezier(.2,.8,.2,1); }
+.launch-head { display:flex; align-items:center; gap:16px; }
+.launch-icon { line-height:0; flex-shrink:0; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.3)); }
+.launch-kicker { font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:var(--accent); }
+.launch-title { font-size:22px; font-weight:800; margin-top:2px; }
+.launch-sub { font-size:12px; color:var(--text-dim); margin-top:2px; }
+.launch-lead { font-size:13px; margin:18px 0 8px; }
+.launch-list { margin:0; padding-left:20px; font-size:13px; line-height:1.6; }
+.launch-list li { margin:2px 0; }
+.launch-foot { display:flex; align-items:center; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:11px; color:var(--text-dim); }
+.launch-foot span { flex:1; }
+.launch-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer; transition:filter 0.15s ease, transform 0.1s ease; }
+.launch-btn:hover { filter:brightness(1.08); }
+.launch-btn:active { transform:scale(0.97); }
+:root.no-anim .launch-overlay,:root.no-anim .launch-card { animation:none; }
+/* Histórico de versões */
+.changelog-body { display:none; padding:0 0 10px 19px; }
+.changelog.open .changelog-body { display:block; }
+.cl-note { margin:0 0 6px 0; }
+.cl-item { border:1px solid var(--border); border-radius:6px; margin-top:6px; background:var(--field); }
+.cl-head { display:flex; align-items:center; gap:8px; width:100%; background:none; border:none; padding:7px 10px; cursor:pointer; color:var(--text); text-align:left; }
+.cl-head .chev { display:inline-flex; color:var(--text-dim); transition:transform 0.2s ease; }
+.cl-item.open .cl-head .chev { transform:rotate(90deg); }
+.cl-ver { font-weight:700; font-size:12px; color:var(--topbar-text); background:var(--topbar); border-radius:10px; padding:1px 8px; box-shadow:0 0 0 1px var(--border); }
+.cl-title { font-size:13px; font-weight:600; }
+.cl-when { margin-left:auto; font-size:11px; color:var(--text-dim); }
+.cl-list { display:none; margin:0; padding:0 14px 10px 36px; font-size:12px; line-height:1.55; color:var(--text); }
+.cl-item.open .cl-list { display:block; }
+:root.no-anim .cl-head .chev { transition:none; }
 /* 2.0: comentário da tarefa */
 .task-btn.note-btn { position:relative; }
 .task-btn.note-btn.has-note { color:#7fb8f5; }
@@ -262,7 +375,7 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .note-close { position:absolute; top:4px; right:4px; width:20px; height:20px; border:none; border-radius:4px; background:transparent; color:var(--text-dim); cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; transition:background-color 0.15s ease, color 0.15s ease; }
 .note-close:hover { background:rgba(128,128,128,0.18); color:var(--text); }
 .task-note-preview.full { white-space:pre-wrap; overflow:visible; text-overflow:clip; word-break:break-word; }
-.task-note-input { width:100%; min-height:44px; resize:none; overflow:hidden; background:var(--bg); color:var(--text); border:1px solid var(--border); border-left:2px solid #1e88e5; border-radius:4px; padding:5px 28px 5px 7px; font-family:inherit; font-size:calc(var(--font-size) - 1px); line-height:1.4; outline:none; }
+.task-note-input { width:100%; min-height:44px; resize:none; overflow:hidden; background:var(--field); color:var(--text); border:1px solid var(--border); border-left:2px solid #1e88e5; border-radius:4px; padding:5px 28px 5px 7px; font-family:inherit; font-size:calc(var(--font-size) - 1px); line-height:1.4; outline:none; }
 .task-note-input:focus { border-color:#1e88e5; }
 .task-note-hint { font-size:10px; color:var(--text-dim); margin-top:2px; opacity:0.8; }
 /* 2.0: data no cartão */
@@ -277,18 +390,16 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 .draft-label { font-size:11px; color:var(--text-dim); user-select:none; }
 .draft-clear { font-size:11px; background:none; border:none; color:var(--text-dim); cursor:pointer; padding:0 2px; text-decoration:underline; }
 .draft-clear:hover { color:#ff6b6b; }
-.meta-action-btn { margin-left:auto; font-size:11px; border-radius:4px; padding:2px 7px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); cursor:pointer; transition:color 0.15s ease, border-color 0.15s ease; }
+.meta-action-btn { margin-left:auto; font-size:11px; border-radius:4px; padding:2px 7px; border:1px solid var(--border); background:var(--field); color:var(--text-dim); cursor:pointer; transition:color 0.15s ease, border-color 0.15s ease; }
 .meta-action-btn:hover { color:var(--accent); border-color:var(--accent); }
 /* 2.0: aviso com "Desfazer" */
 .save-indicator.interactive { pointer-events:auto; }
-.ind-btn { margin-left:8px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.5); color:#fff; border-radius:10px; padding:1px 8px; font-size:11px; cursor:pointer; }
-.ind-btn:hover { background:rgba(255,255,255,0.35); }
+.ind-btn { margin-left:8px; background:var(--topbar-btn); border:1px solid var(--topbar-line); color:var(--topbar-text); border-radius:10px; padding:1px 8px; font-size:11px; cursor:pointer; }
+.ind-btn:hover { background:var(--topbar-btn-hover); }
 /* 2.0: painéis e abas das configurações */
 @keyframes panelOut { to { opacity:0; transform:translateY(-6px); } }
-@keyframes tabIn { from { opacity:0; transform:translateX(6px); } to { opacity:1; transform:none; } }
 .fx-panel-out { animation:panelOut 0.19s ease-in forwards; pointer-events:none; }
-.fx-tab { animation:tabIn 0.2s ease-out; }
-:root.no-anim .fx-panel-out,:root.no-anim .fx-tab { animation:none !important; }
+:root.no-anim .fx-panel-out { animation:none !important; }
 .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:middle; background:#777; }
 .status-dot.ok { background:#4caf50; box-shadow:0 0 0 3px rgba(76,175,80,0.2); }
 .status-dot.warn { background:#fb8c00; box-shadow:0 0 0 3px rgba(251,140,0,0.2); }
@@ -310,6 +421,9 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
   <input type="file" id="importInput" accept=".json" style="display:none" onchange="importJSON(event)">
   <span class="title">Controle de Tarefas<span class="ver">2.0</span></span>
   <button class="topbar-btn" onclick="undo()" title="Desfazer (Ctrl+Z)">↩</button>
+  <button class="topbar-btn" id="othersBtn" onclick="othersBtnClick(event)" title="Ver lista de outra pessoa">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.6c2.7.2 4.8 2.2 4.8 5"/></svg>
+  </button>
   <button class="topbar-btn" id="focusBtn" onclick="toggleFocus()" title="Modo foco">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
   </button>
@@ -319,6 +433,7 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
   <div class="main-title-row"><h1 class="main-title" id="mainTitle" contenteditable="true">LISTA DE CONTROLE DE TAREFAS</h1><span class="focus-pill" title="Modo foco ativo">FOCO</span></div>
   <div id="panelWrap"></div>
   <div class="grid" id="grid"></div>
+  <div id="otherView"></div>
   <button class="add-section-btn" onclick="addSection()">+ Adicionar seção</button>
 </div>
 <div class="save-indicator" id="saveIndicator">Salvo</div>
@@ -326,6 +441,8 @@ h1.main-title:focus { background:rgba(128,128,128,0.1); border-radius:4px; }
 
 <script>
 const APP_VERSION='2.0';
+const SHARING_ENABLED=false; // compartilhamento de listas: chega na 2.1
+const APP_URL='https://nicolas-moreli.github.io/controle-de-tarefas/';
 const DEFAULT_TITLE='LISTA DE CONTROLE DE TAREFAS';
 const COLORS=['#4caf50','#e53935','#fb8c00','#1e88e5','#8e24aa','#00acc1','#fdd835','#6d4c41','#ec407a','#757575'];
 const PRIO_ORDER={alta:0,media:1,baixa:2,'':3};
@@ -394,7 +511,7 @@ function resetDraft(id){const d=getDraft(id);d.date='';d.priority='';d.repeat=''
 function stylePrioSelect(sel,v){
   sel.classList.remove('priority-alta','priority-media','priority-baixa');
   if(v){sel.classList.add('priority-'+v);sel.style.background='';sel.style.color='';}
-  else{sel.style.background='var(--bg)';sel.style.color='var(--text-dim)';}
+  else{sel.style.background='var(--field)';sel.style.color='var(--text-dim)';}
 }
 // Com prioridade, a tarefa entra junto das outras da mesma prioridade (como o botão ordenar faria),
 // sem mexer na ordem das demais. Sem prioridade, vai para o final, como antes.
@@ -457,7 +574,7 @@ function defaultCfg(){return{
   focus:false,noteFull:false,
   autoSortDone:false,confirmDelete:false,showProgressDefault:true,
   autoCompleteFromSubs:false,openDetailsOnCreate:false,
-  autoBackupEdits:40,warnAfterDays:5,backupBeforeClear:true,
+  autoBackupEdits:40,warnAfterDays:5,
   animations:'on'
 };}
 
@@ -496,7 +613,7 @@ function load(){try{const r=localStorage.getItem('controleTarefasData');if(r){da
 function loadCfg(){
   try{const r=localStorage.getItem('controleTarefasCfg');if(r)cfg={...defaultCfg(),...JSON.parse(r)};}catch(e){}
   if(!cfg)cfg=defaultCfg();
-  delete cfg.compact;delete cfg.readMode; // modos antigos (removidos na 2.0)
+  delete cfg.compact;delete cfg.readMode;delete cfg.backupBeforeClear; // opções antigas (removidas na 2.0)
 }
 function saveCfg(){try{localStorage.setItem('controleTarefasCfg',JSON.stringify(cfg));}catch(e){}applyTheme();}
 function save(){
@@ -534,10 +651,10 @@ function flashUndo(msg){
   }});
 }
 
+const THEME_CLASSES=['light','gray','purple','ocean','forest','night']; // 'dark' é o padrão, sem classe
 function applyTheme(){
   const root=document.documentElement;
-  root.classList.toggle('light',cfg.theme==='light');
-  root.classList.toggle('purple',cfg.theme==='purple');
+  THEME_CLASSES.forEach(t=>root.classList.toggle(t,cfg.theme===t));
   root.classList.toggle('focus',!!cfg.focus);
   document.getElementById('focusBtn')?.classList.toggle('active',!!cfg.focus);
   root.classList.toggle('density-compact',cfg.density==='compact');
@@ -554,6 +671,7 @@ function applyTheme(){
 const undoStack=[];
 function snap(){try{undoStack.push(JSON.stringify(data));if(undoStack.length>30)undoStack.shift();}catch(e){}}
 function undo(){
+  if(viewing){flashMessage('Volte para a sua lista para desfazer');return;}
   if(!undoStack.length){flashMessage('Nada para desfazer');return;}
   try{
     data=JSON.parse(undoStack.pop());
@@ -569,13 +687,58 @@ function isTypingField(a){
   if(tg==='INPUT')return !['checkbox','radio','button','file','submit'].includes(a.type);
   return false;
 }
+// Atalhos de teclado
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.querySelector('.context-menu')){closeMenus();return;}
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
-    if(isTypingField(document.activeElement))return; // deixa o Ctrl+Z normal do campo de texto
-    e.preventDefault();undo();
+  const typing=isTypingField(document.activeElement);
+  const mod=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey;
+  const k=(e.key||'').toLowerCase();
+  if(e.key==='Escape'){
+    const lo=document.querySelector('.launch-overlay');if(lo&&lo._close){lo._close();return;}
+    if(e.defaultPrevented)return;                  // um campo já tratou o Esc (cancelar edição)
+    if(document.querySelector('.context-menu')){closeMenus();return;}
+    if(typing)return;
+    if(activePanel==='settings'){openPanel('settings');return;}  // fecha
+    if(viewing){stopViewing();return;}             // volta para a sua lista
+    return;
   }
+  if(mod&&k==='z'){
+    if(typing)return;                              // deixa o Ctrl+Z normal do campo de texto
+    e.preventDefault();undo();return;
+  }
+  if(mod&&k==='f'){
+    if(viewing)return;                             // vendo outra lista: o Localizar do Chrome continua
+    e.preventDefault();
+    if(typing)document.activeElement.blur();       // salva o que estava sendo editado antes
+    toggleFocus();return;
+  }
+  if(mod&&(e.key===','||e.code==='Comma')){e.preventDefault();openPanel('settings');return;}
 });
+// Histórico de versões (a mais nova primeiro). Cada lançamento ganha uma entrada aqui.
+const CHANGELOG=[
+  {v:'2.0',when:'dezembro de 2026',title:'A grande atualização',items:[
+    'Vira aplicativo: instala pelo Chrome, com ícone e janela próprios, e recebe as atualizações sozinho',
+    'Salvamento automático num arquivo da sua pasta, sem precisar baixar backups',
+    'Animações: tarefas deslizam ao mudar de lugar, a tarefa nova pula para o lugar dela, seções trocam de posição deslizando',
+    'Detalhes na criação: data, prioridade e repetição antes de criar; com prioridade, a tarefa já entra no lugar certo',
+    'Comentários nas tarefas, data visível no cartão e opção de duplicar',
+    'Desfazer direto no aviso do canto, colar várias linhas para criar várias tarefas e Esc para cancelar edições',
+    'Modo foco, no lugar dos modos compacto e leitura',
+    'Ocultas no rodapé de cada seção, com "Mostrar todas" e "Limpar ocultas"',
+    'Temas novos: Cinza, Roxo, Oceano, Floresta e Noite, e a barra do topo acompanhando cada tema',
+    'Atalhos de teclado e configurações reorganizadas, com abas animadas',
+    'Correções: atualização automática que atrapalhava a digitação, setas das seções com 1 ou 3 colunas e repetição "Até data..."'
+  ]},
+  {v:'1.0',when:'versão original',title:'A primeira lista',items:[
+    'Seções com tarefas e subtarefas',
+    'Data, prioridade e repetição (diária, semanal, mensal ou até uma data)',
+    'Ocultar tarefas, fixar e ordenar seções',
+    'Modo compacto e modo leitura',
+    'Backup e importação em .json, temas claro e escuro'
+  ]}
+];
+let changelogOpen=false,changelogVersion=CHANGELOG[0].v;
+const SHORTCUTS=[['Ctrl + F','Ativa ou desativa o modo foco'],['Ctrl + ,','Abre ou fecha as configurações'],['Esc','Fecha configurações e menus e cancela a edição em andamento'],['Ctrl + Z','Desfaz a última ação']];
+let shortcutsOpen=false;
 
 // Panels (2.0: abre e fecha com animação suave)
 let panelClosing=false, panelCloseTimer=null;
@@ -613,6 +776,7 @@ function setFocus(on){
 function toggleFocus(){setFocus(!cfg.focus);}
 function renderPanel(){
   if(panelClosing)return; // deixa a animação de fechar terminar
+  if(tabSwitching)tabSwitching.finish();
   const anim=!!fx.panel;fx.panel=false;
   const wrap=document.getElementById('panelWrap');wrap.innerHTML='';
   if(activePanel==='settings')renderSettingsPanel(wrap);
@@ -632,21 +796,67 @@ if(IS_WEB){
   window.addEventListener('appinstalled',()=>{installPrompt=null;flashMessage('App instalado');if(activePanel==='settings')renderPanel();});
 }
 
+// Abas das configurações: a barrinha desliza até a aba nova e o conteúdo troca de lado
+const SETTINGS_TABS=['aparencia','modos','comportamento','salvamento','dados','outras','atalho'].filter(t=>SHARING_ENABLED||t!=='outras');
+const SETTINGS_LABELS={aparencia:'Aparência',modos:'Modos',comportamento:'Comportamento',salvamento:'Salvamento',dados:'Dados',outras:'Compartilhamento',atalho:'Aplicativo'};
+let tabSwitching=null;
 function renderSettingsPanel(wrap){
+  if(!SETTINGS_TABS.includes(settingsTab))settingsTab='aparencia';
   const panel=mkEl('div',{class:'settings-panel'});
   panel.appendChild(mkEl('h2',{},[t$('⚙ Configurações')]));
-  const tabs=['aparencia','modos','comportamento','salvamento','dados','atalho'];
-  const tabLabels={aparencia:'Aparência',modos:'Modos',comportamento:'Comportamento',salvamento:'Salvamento',dados:'Dados',atalho:'Atalho'};
-  if(!tabs.includes(settingsTab))settingsTab='aparencia';
   const tabBar=mkEl('div',{class:'settings-tabs'});
-  tabs.forEach(tab=>{
-    const b=mkEl('button',{class:'settings-tab'+(settingsTab===tab?' active':'')},[t$(tabLabels[tab])]);
-    b.addEventListener('click',()=>{if(settingsTab===tab)return;settingsTab=tab;fx.tab=true;renderPanel();});
+  SETTINGS_TABS.forEach(tab=>{
+    const b=mkEl('button',{class:'settings-tab'+(settingsTab===tab?' active':''),'data-tab':tab},[t$(SETTINGS_LABELS[tab])]);
+    b.addEventListener('click',()=>switchSettingsTab(tab));
     tabBar.appendChild(b);
   });
+  tabBar.appendChild(mkEl('span',{class:'tab-indicator'}));
   panel.appendChild(tabBar);
-  const tabAnim=!!fx.tab;fx.tab=false;
-  const body=mkEl('div',{class:tabAnim?'fx-tab':''});
+  panel.appendChild(mkEl('div',{class:'settings-viewport'},[buildSettingsBody(settingsTab)]));
+  wrap.appendChild(panel);
+  placeTabIndicator(panel,null);
+}
+function placeTabIndicator(panel,fromTab){
+  const bar=panel.querySelector('.settings-tabs');if(!bar)return;
+  const ind=bar.querySelector('.tab-indicator'),act=bar.querySelector('.settings-tab.active');
+  if(!ind||!act)return;
+  const pos=el=>'translate('+el.offsetLeft+'px,'+(el.offsetTop+el.offsetHeight-2)+'px)';
+  ind.style.transform=pos(act);ind.style.width=act.offsetWidth+'px';
+  const from=fromTab&&bar.querySelector('.settings-tab[data-tab="'+fromTab+'"]');
+  if(from&&!animOff()&&typeof ind.animate==='function'){
+    ind.animate([{transform:pos(from),width:from.offsetWidth+'px'},{transform:pos(act),width:act.offsetWidth+'px'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+}
+function switchSettingsTab(tab){
+  if(tab===settingsTab)return;
+  const panel=document.querySelector('#panelWrap .settings-panel');
+  if(tabSwitching)tabSwitching.finish();
+  const from=settingsTab;settingsTab=tab;
+  if(!panel){renderPanel();return;}
+  const dir=SETTINGS_TABS.indexOf(tab)>SETTINGS_TABS.indexOf(from)?1:-1;
+  panel.querySelectorAll('.settings-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  placeTabIndicator(panel,from);
+  const vp=panel.querySelector('.settings-viewport');
+  const oldBody=vp.querySelector('.settings-body');
+  const newBody=buildSettingsBody(tab);
+  if(animOff()||!oldBody||typeof Element.prototype.animate!=='function'){vp.innerHTML='';vp.appendChild(newBody);return;}
+  const h0=vp.offsetHeight;
+  vp.style.height=h0+'px';
+  Object.assign(oldBody.style,{position:'absolute',left:'0',right:'0',top:'0',pointerEvents:'none'});
+  vp.appendChild(newBody);
+  const h1=newBody.offsetHeight;
+  const E='cubic-bezier(.2,.8,.2,1)';
+  const aOut=oldBody.animate([{transform:'none',opacity:1},{transform:'translateX('+(-dir*48)+'px)',opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'});
+  const aIn=newBody.animate([{transform:'translateX('+(dir*48)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:E});
+  const aH=vp.animate([{height:h0+'px'},{height:h1+'px'}],{duration:260,easing:E});
+  let done=false;
+  const cleanup=()=>{if(done)return;done=true;oldBody.remove();vp.style.height='';tabSwitching=null;};
+  tabSwitching={finish(){aOut.cancel();aIn.cancel();aH.cancel();cleanup();}};
+  aH.onfinish=cleanup;
+}
+window.addEventListener('resize',()=>{const p=document.querySelector('#panelWrap .settings-panel');if(p)placeTabIndicator(p,null);});
+function buildSettingsBody(tab){
+  const body=mkEl('div',{class:'settings-body'});
 
   function row(left,right){body.appendChild(mkEl('div',{class:'setting-row'},right?[left,right]:[left]));}
   function leftOf(label,desc,descId){
@@ -675,82 +885,165 @@ function renderSettingsPanel(wrap){
   function addInfo(label,desc,descId){row(leftOf(label,desc,descId));}
   function addGroup(title){body.appendChild(mkEl('div',{class:'setting-group-title'},[t$(title)]));}
 
-  if(settingsTab==='aparencia'){
-    addSelect('Tema',null,[['dark','Escuro'],['light','Claro'],['purple','Roxo']],cfg.theme,v=>{cfg.theme=v;saveCfg();render();});
-    addSelect('Colunas',null,[['1','1 coluna'],['2','2 colunas'],['3','3 colunas']],cfg.cols,v=>{cfg.cols=parseInt(v,10);saveCfg();render();});
-    addSelect('Tamanho da fonte',null,[['12','Pequena (12px)'],['13','Normal (13px)'],['14','Grande (14px)'],['18','Extra grande (18px)']],cfg.fontSize,v=>{cfg.fontSize=parseInt(v,10);saveCfg();render();});
-    addSelect('Densidade','Ajusta espaçamentos e tamanhos, sem esconder nada.',[['comfortable','Confortável'],['compact','Compacta'],['ultra','Ultra compacta']],cfg.density,v=>{cfg.density=v;saveCfg();render();});
-    addToggle('Mostrar faixa colorida das seções','A faixa de cor no topo de cada seção.',!cfg.hideColorBar,v=>{cfg.hideColorBar=!v;saveCfg();render();});
-    addSelect('Comentário fechado',null,[['line','Mostra só a primeira linha'],['full','Mostra o comentário inteiro']],cfg.noteFull?'full':'line',v=>{cfg.noteFull=(v==='full');saveCfg();render();});
-    addToggle('Mostrar progresso das seções','O contador (ex.: 3/8) e a barrinha ao lado do título.',cfg.showProgressDefault,v=>{cfg.showProgressDefault=v;saveCfg();render();});
-    addSelect('Animações',systemReducedMotion?'Seu Windows está com as animações desligadas. Em "Seguir o Windows", a lista também fica sem animações.':'Movimento das tarefas e dos painéis.',[['on','Ligadas'],['off','Desligadas'],['system','Seguir o Windows']],cfg.animations,v=>{cfg.animations=v;saveCfg();});
+  if(tab==='aparencia'){
+    addSelect('Tema','Cores e fundo do aplicativo.',[['dark','Escuro'],['gray','Cinza'],['light','Branco'],['purple','Roxo'],['ocean','Oceano'],['forest','Floresta'],['night','Noite']],cfg.theme,v=>{cfg.theme=v;saveCfg();render();});
+    addSelect('Colunas','Quantidade de seções exibidas lado a lado.',[['1','1 coluna'],['2','2 colunas'],['3','3 colunas']],cfg.cols,v=>{cfg.cols=parseInt(v,10);saveCfg();render();});
+    addSelect('Tamanho do texto',null,[['12','Pequeno'],['13','Normal'],['14','Grande'],['18','Extra grande']],cfg.fontSize,v=>{cfg.fontSize=parseInt(v,10);saveCfg();render();});
+    addSelect('Espaçamento','Deixa a lista mais espaçada ou mais compacta, sem ocultar nenhum item.',[['comfortable','Confortável'],['compact','Compacto'],['ultra','Mínimo']],cfg.density,v=>{cfg.density=v;saveCfg();render();});
+    addToggle('Faixa colorida das seções','Exibe a faixa de cor no topo de cada seção.',!cfg.hideColorBar,v=>{cfg.hideColorBar=!v;saveCfg();render();});
+    addSelect('Comentários fechados','Como o comentário aparece no cartão da tarefa.',[['line','Somente a primeira linha'],['full','Texto completo']],cfg.noteFull?'full':'line',v=>{cfg.noteFull=(v==='full');saveCfg();render();});
+    addToggle('Progresso das seções','Exibe o total de concluídas (ex.: 3/8) e a barra de progresso ao lado do título.',cfg.showProgressDefault,v=>{cfg.showProgressDefault=v;saveCfg();render();});
+    addSelect('Animações',systemReducedMotion?'As animações do Windows estão desativadas. Na opção "Seguir o Windows", o aplicativo também fica sem animações.':'Movimentos ao criar, mover, concluir e excluir tarefas e ao navegar pelos painéis.',[['on','Ativadas'],['off','Desativadas'],['system','Seguir o Windows']],cfg.animations,v=>{cfg.animations=v;saveCfg();});
   }
-  else if(settingsTab==='modos'){
-    addToggle('Modo foco','Mostra só o que falta fazer: esconde as concluídas, as ocultas e os controles das seções. Os botões de cada tarefa aparecem ao passar o mouse. Também liga e desliga pelo botão de alvo na barra azul.',!!cfg.focus,v=>{setFocus(v);});
+  else if(tab==='modos'){
+    addToggle('Modo foco','Exibe apenas o que está pendente: oculta as tarefas concluídas, as tarefas ocultas e os controles das seções. Os botões das tarefas aparecem ao passar o mouse. Também pode ser ativado com Ctrl+F ou pelo botão de alvo na barra superior.',!!cfg.focus,v=>{setFocus(v);});
   }
-  else if(settingsTab==='comportamento'){
-    addToggle('Concluídas vão para o final','Ao marcar uma tarefa, ela desce para o fim da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
-    addToggle('Concluir a tarefa junto com as subtarefas','Quando todas as subtarefas são marcadas, a tarefa principal também é. Se uma for desmarcada, ela volta para pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
-    addToggle('Deixar os detalhes abertos na tarefa criada','A linha de data, prioridade e repetição já aparece aberta no cartão da tarefa nova.',cfg.openDetailsOnCreate,v=>{cfg.openDetailsOnCreate=v;saveCfg();});
-    addToggle('Pedir confirmação ao excluir tarefa','Normalmente não é preciso: depois de excluir, o aviso do canto oferece "Desfazer".',cfg.confirmDelete,v=>{cfg.confirmDelete=v;saveCfg();});
+  else if(tab==='comportamento'){
+    addToggle('Mover concluídas para o final','Ao concluir uma tarefa, ela vai para o fim da seção.',cfg.autoSortDone,v=>{cfg.autoSortDone=v;saveCfg();});
+    addToggle('Concluir tarefa pelas subtarefas','Quando todas as subtarefas são concluídas, a tarefa também é. Se alguma for desmarcada, a tarefa volta a ficar pendente.',cfg.autoCompleteFromSubs,v=>{cfg.autoCompleteFromSubs=v;saveCfg();});
+    addToggle('Abrir detalhes na nova tarefa','A tarefa criada já aparece com a linha de data, prioridade e repetição aberta.',cfg.openDetailsOnCreate,v=>{cfg.openDetailsOnCreate=v;saveCfg();});
+    addToggle('Confirmar exclusão de tarefas','Pede confirmação antes de excluir. Mesmo desativado, é possível desfazer pelo aviso no canto da tela.',cfg.confirmDelete,v=>{cfg.confirmDelete=v;saveCfg();});
+    // Atalhos do teclado: fechado mostra uma linha; aberto mostra a lista
+    const sc=mkEl('div',{class:'shortcuts'+(shortcutsOpen?' open':'')});
+    const head=mkEl('button',{class:'shortcuts-head'});
+    head.innerHTML='<span class="chev"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span>';
+    head.appendChild(mkEl('span',{class:'setting-label'},[t$('Atalhos do teclado')]));
+    head.appendChild(mkEl('span',{class:'shortcuts-hint'},[t$(SHORTCUTS.length+' atalhos')]));
+    const list=mkEl('div',{class:'shortcuts-list'},SHORTCUTS.map(([keys,what])=>mkEl('div',{class:'shortcut'},[
+      mkEl('span',{class:'keys'},keys.split(' + ').flatMap((kk,i)=>i?[t$(' + '),mkEl('kbd',{},[t$(kk)])]:[mkEl('kbd',{},[t$(kk)])])),
+      mkEl('span',{class:'what'},[t$(what)])
+    ])));
+    head.addEventListener('click',()=>{
+      shortcutsOpen=!shortcutsOpen;sc.classList.toggle('open',shortcutsOpen);
+      if(shortcutsOpen&&!animOff()){list.classList.remove('fx-in');void list.offsetWidth;list.classList.add('fx-in');}
+    });
+    sc.append(head,list);
+    body.appendChild(sc);
   }
-  else if(settingsTab==='salvamento'){
-    addGroup('Arquivo de salvamento (automático)');
+  else if(tab==='salvamento'){
+    addGroup('Salvamento automático');
     if(!fsSupported){
-      addInfo('Arquivo de salvamento','Não disponível neste navegador. Use o Google Chrome ou o Edge.');
+      addInfo('Salvamento automático','Recurso disponível apenas no Google Chrome e no Microsoft Edge.');
     } else {
       const st=fileStatusState();
       const left=leftOf('Situação',fileStatusLabel(),'fileStatusText');
       left.firstChild.prepend(mkEl('span',{class:'status-dot '+st,id:'fileStatusDot'}));
-      row(left);
-      addBtn(fileHandle?'Trocar de arquivo':'Criar arquivo de salvamento','Escolha uma pasta (por exemplo, no OneDrive). A lista é gravada nele e atualizada sozinha a cada mudança.','Escolher pasta...',chooseSaveFile);
-      addBtn('Usar um arquivo existente','Para voltar a usar um .json que você já tem (depois de limpar o Chrome, trocar de computador ou restaurar um backup). Carrega as tarefas dele e passa a atualizá-lo.','Abrir arquivo...',openExistingFile);
-      if(fileHandle&&filePerm!=='granted')addBtn('Reconectar','O Chrome pede permissão de novo depois que a página é fechada.','Reconectar',reconnectFile);
-      if(fileHandle)addBtn('Desconectar','O arquivo continua na pasta; ele só deixa de ser atualizado.','Desconectar',disconnectFile,true);
+      // Reconectar fica na própria linha da situação, só quando precisa
+      if(fileHandle&&filePerm!=='granted'){
+        const rb=mkEl('button',{class:'setting-btn'},[t$('Reconectar')]);
+        rb.addEventListener('click',reconnectFile);
+        row(left,rb);
+      } else row(left);
+      addBtn('Criar arquivo de salvamento','Escolha uma pasta (por exemplo, no OneDrive) para criar o arquivo. A lista é gravada nele automaticamente a cada alteração.','Escolher pasta...',chooseSaveFile);
+      addBtn('Usar arquivo de salvamento existente','Retoma um arquivo de salvamento ou backup: as tarefas dele são carregadas e ele passa a ser atualizado automaticamente. Útil após limpar o Chrome ou trocar de computador.','Abrir arquivo...',openExistingFile);
+      if(fileHandle)addBtn('Desconectar salvamento','Interrompe o salvamento automático. O arquivo é mantido na pasta.','Desconectar',disconnectFile,true);
     }
-    addGroup('Backups');
-    addBtn('Baixar um backup agora','Gera um .json com a lista atual na pasta Downloads.','⬇ Exportar',()=>exportJSON(false));
-    addSelect('Backup automático em Downloads','Fica pausado enquanto o arquivo de salvamento estiver ativo.',[[0,'Nunca'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
-    addSelect('Lembrete de backup','Aviso no canto quando ficar esse tempo sem backup. Não aparece enquanto o arquivo de salvamento estiver ativo.',[[1,'Depois de 1 dia'],[3,'Depois de 3 dias'],[5,'Depois de 5 dias'],[7,'Depois de 1 semana'],[14,'Depois de 2 semanas'],[0,'Nunca']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
+    addGroup('Backup');
+    addBtn('Baixar backup','Salva uma cópia da lista atual (.json) na pasta Downloads.','⬇ Baixar',()=>exportJSON(false));
+    addSelect('Backup automático','Baixa uma cópia da lista na pasta Downloads a cada número de alterações escolhido. Fica pausado enquanto o salvamento automático estiver ativo.',[[0,'Desativado'],[10,'A cada 10 alterações'],[20,'A cada 20 alterações'],[40,'A cada 40 alterações'],[80,'A cada 80 alterações']],cfg.autoBackupEdits,v=>{cfg.autoBackupEdits=parseInt(v,10);saveCfg();});
+    addSelect('Lembrete de backup','Exibe um aviso no canto da tela após esse período sem backup. Não aparece enquanto o salvamento automático estiver ativo.',[[1,'Após 1 dia'],[3,'Após 3 dias'],[5,'Após 5 dias'],[7,'Após 1 semana'],[14,'Após 2 semanas'],[0,'Desativado']],cfg.warnAfterDays,v=>{cfg.warnAfterDays=parseInt(v,10);saveCfg();renderBackupWarning();});
   }
-  else if(settingsTab==='dados'){
-    try{const bytes=new Blob([localStorage.getItem('controleTarefasData')||'']).size;addInfo('Dados guardados no Chrome',(bytes/1024).toFixed(1)+' KB · versão '+APP_VERSION);}catch(e){}
-    addBtn('Importar','Substitui a lista atual pelas seções e tarefas de um .json (Ctrl+Z desfaz).','⬆ Importar arquivo',()=>document.getElementById('importInputSettings').click());
+  else if(tab==='dados'){
+    try{const bytes=new Blob([localStorage.getItem('controleTarefasData')||'']).size;addInfo('Armazenamento no Chrome',(bytes/1024).toFixed(1)+' KB utilizados · versão '+APP_VERSION);}catch(e){}
+    addBtn('Importar lista','Substitui a lista atual pelo conteúdo de um arquivo .json. É possível desfazer com Ctrl+Z.','⬆ Importar',()=>document.getElementById('importInputSettings').click());
     if(!document.getElementById('importInputSettings')){
       const inp=document.createElement('input');inp.type='file';inp.id='importInputSettings';inp.accept='.json';inp.style.display='none';inp.addEventListener('change',importJSON);document.body.appendChild(inp);
     }
-    addBtn('Imprimir ou salvar em PDF',null,'🖨 Imprimir',()=>window.print());
-    addGroup('Recomeçar do zero');
-    addToggle('Baixar backup antes de limpar','Gera um .json com a lista atual antes de apagar tudo.',cfg.backupBeforeClear,v=>{cfg.backupBeforeClear=v;saveCfg();});
-    addBtn('Limpar todos os dados','Apaga todas as seções e tarefas e volta à lista inicial.','🗑 Limpar tudo',()=>{
-      if(confirm('Apagar TODOS os dados? Esta ação não pode ser desfeita.')){
-        if(cfg.backupBeforeClear)exportJSON(false);
+    addBtn('Imprimir ou salvar em PDF','Gera uma versão da lista para impressão.','🖨 Imprimir',()=>window.print());
+    addGroup('Restaurar');
+    addBtn('Apagar todos os dados','Remove todas as seções e tarefas e restaura a lista inicial. Antes da exclusão, um backup da lista atual é baixado automaticamente para a pasta Downloads.','🗑 Apagar tudo',()=>{
+      if(confirm('Apagar todos os dados?\n\nAntes da exclusão, um backup da lista atual será baixado para a pasta Downloads.')){
+        exportJSON(false); // backup sempre, antes de apagar
         data=defaultData();save();render();flashMessage('Dados reiniciados');
       }
     },true);
   }
 
-  else if(settingsTab==='atalho'){
-    // App instalável: funciona quando a lista está publicada num endereço https
-    if(isOwnWindow())addInfo('Situação','Você está usando a lista numa janela própria.');
-    addGroup('Instalar como app');
-    if(!IS_WEB){
-      addInfo('Ainda não disponível','Com ícone próprio e janela própria, como o app do curso. Funciona quando a lista está publicada num endereço https; o pacote está pronto na pasta "publicar".');
-    } else if(isOwnWindow()){
-      addInfo('Instalado','A lista já está aberta como app.');
-    } else if(installPrompt){
-      addBtn('Instalar a lista como app','Cria o app com ícone próprio, janela própria e atalho no menu Iniciar.','Instalar app',async()=>{
+  else if(tab==='outras'){
+    addGroup('Ver a lista de outra pessoa');
+    addInfo('Como funciona','A pessoa deixa o arquivo de salvamento dela (o .json) numa pasta compartilhada, como uma pasta do OneDrive, e você escolhe esse arquivo aqui. A lista dela abre só para leitura e se atualiza sozinha enquanto você olha. Ela não vê a sua, a não ser que faça o mesmo.');
+    if(!fsSupported){
+      addInfo('Indisponível','Use o Google Chrome ou o Edge.');
+    } else {
+      if(!others.length)addInfo('Nenhuma lista adicionada','Depois de adicionar, use o botão de pessoas na barra do topo, ao lado da seta de desfazer.');
+      others.forEach(o=>{
+        const vb=mkEl('button',{class:'setting-btn'},[t$(viewing&&viewing.id===o.id?'Vendo agora':'Ver')]);
+        vb.addEventListener('click',()=>{viewOther(o.id);if(activePanel==='settings')openPanel('settings');});
+        const rb=mkEl('button',{class:'setting-btn danger'},[t$('Remover')]);
+        rb.addEventListener('click',()=>removeOther(o.id));
+        row(leftOf(o.name,'Arquivo: '+(o.handle&&o.handle.name||'?')),mkEl('div',{class:'btn-pair'},[vb,rb]));
+      });
+      addBtn('Adicionar uma lista','Escolha o arquivo .json da outra pessoa. O arquivo não é alterado: ele só é lido.','Escolher arquivo...',addOther);
+    }
+  }
+  else if(tab==='atalho'){
+    const own=isOwnWindow();
+    // Cartão do topo: ícone, nome, versão e situação
+    const status=own?'Instalado neste computador':(IS_WEB?'Aberto no navegador':'Arquivo aberto no computador');
+    const hero=mkEl('div',{class:'app-hero'});
+    const ic=mkEl('div',{class:'app-hero-icon'});
+    ic.innerHTML='<svg viewBox="0 0 64 64" width="44" height="44"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8af0"/><stop offset="1" stop-color="#1a4fb8"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#hg)"/><rect x="14" y="10" width="36" height="46" rx="6" fill="#fff"/><path d="M21 33l7 7 15-16" fill="none" stroke="#43a047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    hero.append(ic,mkEl('div',{class:'app-hero-text'},[
+      mkEl('div',{class:'app-hero-name'},[t$('Controle de Tarefas')]),
+      mkEl('div',{class:'app-hero-sub'},[mkEl('span',{class:'app-hero-ver'},[t$('Versão '+APP_VERSION)]),mkEl('span',{class:'status-dot '+(own?'ok':'off')}),t$(status)])
+    ]));
+    body.appendChild(hero);
+    addGroup('Aplicativo');
+    if(own){
+      addInfo('Aplicativo instalado','O Controle de Tarefas está instalado neste computador, com ícone e janela próprios.');
+    } else if(IS_WEB&&installPrompt){
+      addBtn('Instalar o aplicativo','Instala o Controle de Tarefas com ícone e janela próprios e atalho no menu Iniciar. As atualizações passam a ser recebidas automaticamente.','Instalar',async()=>{
         const pr=installPrompt;installPrompt=null;
         try{await pr.prompt();}catch(e){}
         renderPanel();
       });
+    } else if(IS_WEB){
+      addInfo('Instalar o aplicativo','Clique no ícone de instalação na barra de endereço do Chrome ou acesse ⋮ > Transmitir, salvar e compartilhar > Instalar página como app. Se já estiver instalado, abra pelo menu Iniciar.');
     } else {
-      addInfo('Instalar','Use o ícone de instalar na barra de endereço do Chrome, ou o menu ⋮ > Transmitir, salvar e compartilhar > Instalar página como app. Se já instalou, abra pelo menu Iniciar.');
+      addBtn('Abrir o aplicativo','Recomendado para o uso diário: é no aplicativo que ficam suas tarefas e que as atualizações são recebidas.','Abrir',()=>{window.open(APP_URL,'_blank');});
     }
+    // Atualizações: fechado mostra a versão atual; aberto mostra o histórico, uma versão por vez
+    const cl=mkEl('div',{class:'shortcuts changelog'+(changelogOpen?' open':'')});
+    const clHead=mkEl('button',{class:'shortcuts-head'});
+    clHead.innerHTML='<span class="chev"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span>';
+    clHead.appendChild(mkEl('span',{class:'setting-label'},[t$('Atualizações')]));
+    clHead.appendChild(mkEl('span',{class:'shortcuts-hint'},[t$('Versão '+APP_VERSION+' · histórico')]));
+    const clBody=mkEl('div',{class:'changelog-body'});
+    clBody.appendChild(mkEl('div',{class:'setting-desc cl-note'},[t$('As novas versões são instaladas automaticamente ao fechar e abrir o aplicativo.')]));
+    CHANGELOG.forEach(entry=>{
+      const isOpen=changelogVersion===entry.v;
+      const item=mkEl('div',{class:'cl-item'+(isOpen?' open':'')});
+      const ih=mkEl('button',{class:'cl-head'});
+      ih.innerHTML='<span class="chev"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span>';
+      ih.appendChild(mkEl('span',{class:'cl-ver'},[t$(entry.v)]));
+      ih.appendChild(mkEl('span',{class:'cl-title'},[t$(entry.title)]));
+      ih.appendChild(mkEl('span',{class:'cl-when'},[t$(entry.when+(entry.v===APP_VERSION?' · atual':''))]));
+      const ul=mkEl('ul',{class:'cl-list'},entry.items.map(x=>mkEl('li',{},[t$(x)])));
+      ih.addEventListener('click',()=>{
+        const willOpen=!item.classList.contains('open');
+        clBody.querySelectorAll('.cl-item.open').forEach(o=>o.classList.remove('open'));
+        changelogVersion=willOpen?entry.v:null;
+        if(willOpen){item.classList.add('open');if(!animOff()){ul.classList.remove('fx-in');void ul.offsetWidth;ul.classList.add('fx-in');}}
+      });
+      item.append(ih,ul);clBody.appendChild(item);
+    });
+    clHead.addEventListener('click',()=>{
+      changelogOpen=!changelogOpen;cl.classList.toggle('open',changelogOpen);
+      if(changelogOpen&&!animOff()){clBody.classList.remove('fx-in');void clBody.offsetWidth;clBody.classList.add('fx-in');}
+    });
+    cl.append(clHead,clBody);body.appendChild(cl);
+    addGroup('Instalar em outro computador');
+    const copyBtn=mkEl('button',{class:'setting-btn'},[t$('Copiar endereço')]);
+    copyBtn.addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(APP_URL);copyBtn.textContent='Copiado';setTimeout(()=>{copyBtn.textContent='Copiar endereço';},1600);}
+      catch(e){prompt('Copie o endereço (Ctrl+C):',APP_URL);}
+    });
+    const shareLeft=leftOf('Endereço do aplicativo','Qualquer pessoa pode instalar o aplicativo por este endereço. Cada instalação começa com uma lista própria e vazia; as tarefas não são compartilhadas automaticamente.');
+    shareLeft.appendChild(mkEl('div',{class:'url-chip'},[t$(APP_URL)]));
+    row(shareLeft,copyBtn);
   }
 
-  panel.appendChild(body);
-  wrap.appendChild(panel);
+  return body;
 }
 
 // Render
@@ -1174,7 +1467,7 @@ function renderTask(task,section){
   dateInput.addEventListener('change',()=>{snap();task.date=dateInput.value;save();render();});
   const prioSelect=mkEl('select',{class:'task-priority'});
   ['','baixa','media','alta'].forEach(p=>{const o=mkEl('option',{value:p},[t$(PRIO_LABEL[p])]);if(task.priority===p)o.selected=true;prioSelect.appendChild(o);});
-  if(task.priority)prioSelect.classList.add('priority-'+task.priority);else{prioSelect.style.background='var(--bg)';prioSelect.style.color='var(--text-dim)';}
+  if(task.priority)prioSelect.classList.add('priority-'+task.priority);else{prioSelect.style.background='var(--field)';prioSelect.style.color='var(--text-dim)';}
   prioSelect.addEventListener('change',()=>{snap();task.priority=prioSelect.value;save();render();});
   const repeatSelect=mkEl('select',{class:'repeat-select'+(task.repeat?' active-repeat':'')});
   [['','Sem repetição'],['diaria','Diária'],['semanal','Semanal'],['mensal','Mensal'],['data','Até data...']].forEach(([v,l])=>{const o=mkEl('option',{value:v},[t$(l)]);if(task.repeat===v)o.selected=true;repeatSelect.appendChild(o);});
@@ -1346,13 +1639,13 @@ async function idbDel(k){const db=await idbOpen();return new Promise((res,rej)=>
 
 function fileActive(){return !!fileHandle&&filePerm==='granted'&&!fileError;}
 function fileStatusLabel(){
-  if(!fileHandle)return 'Desligado. As tarefas ficam guardadas só no Chrome.';
+  if(!fileHandle)return 'Desativado: as tarefas estão guardadas apenas no Chrome.';
   const n='"'+fileHandle.name+'"';
-  if(filePerm!=='granted')return 'Conectado a '+n+', mas o navegador precisa de permissão. Clique em Reconectar.';
+  if(filePerm!=='granted')return 'Aguardando permissão para salvar em '+n+'. O Chrome pede autorização novamente sempre que o aplicativo é reaberto.';
   if(fileError)return 'Erro ao salvar em '+n+': '+fileError;
-  if(!lastFileSave)return 'Ativo: salvando em '+n+'.';
+  if(!lastFileSave)return 'Ativo · salvando em '+n+'.';
   const d=new Date(lastFileSave);
-  return 'Ativo: salvando em '+n+' · última gravação às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+  return 'Ativo · salvando em '+n+' · última gravação às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
 }
 function fileStatusState(){if(!fileHandle)return 'off';if(filePerm!=='granted'||fileError)return 'warn';return 'ok';}
 function updateFileStatus(){
@@ -1458,6 +1751,235 @@ async function initFileSync(){
   if(activePanel==='settings')renderPanel();
 }
 
+// ===== Ver a lista de outra pessoa (só leitura) =====
+let others=[];      // [{id,name,handle}] guardado no navegador
+let viewing=null;   // {id,name,data,fileTime,at,error,needPerm}
+const openRoSubs=new Set();
+async function loadOthers(){
+  if(!SHARING_ENABLED){const b=document.getElementById('othersBtn');if(b)b.remove();return;}
+  try{const v=await idbGet('otherLists');others=Array.isArray(v)?v.filter(o=>o&&o.id&&o.handle):[];}catch(e){others=[];}
+  updateOthersBtn();
+}
+async function saveOthers(){try{await idbSet('otherLists',others);}catch(e){}}
+function updateOthersBtn(){
+  const b=document.getElementById('othersBtn');if(!b)return;
+  b.classList.toggle('active',!!viewing);
+  b.title=viewing?'Voltar para a minha lista':'Ver lista de outra pessoa';
+}
+function othersBtnClick(ev){
+  if(!SHARING_ENABLED)return;
+  if(ev)ev.stopPropagation();
+  const btn=document.getElementById('othersBtn');
+  if(document.querySelector('.context-menu.others-menu')){closeMenus();return;}   // segundo clique fecha
+  closeMenus();
+  const manage=()=>{
+    if(activePanel==='settings'){switchSettingsTab('outras');}
+    else{settingsTab='outras';openPanel('settings');}
+  };
+  const r=btn.getBoundingClientRect();
+  const menu=mkEl('div',{class:'context-menu others-menu',style:'left:'+Math.max(8,Math.min(r.left,window.innerWidth-250))+'px;top:'+(r.bottom+6)+'px'});
+  menu.appendChild(mkEl('div',{class:'menu-title'},[t$('Listas compartilhadas')]));
+  if(viewing){
+    const back=mkEl('button',{class:'menu-strong'},[t$('Voltar para a minha lista')]);
+    back.addEventListener('click',()=>{closeMenus();stopViewing();});
+    menu.appendChild(back);
+  }
+  if(!others.length){
+    menu.appendChild(mkEl('div',{class:'menu-empty'},[t$('Nenhuma lista adicionada')]));
+  } else others.forEach(o=>{
+    const cur=viewing&&viewing.id===o.id;
+    const b=mkEl('button',{class:cur?'menu-current':''},[t$((cur?'✓ ':'')+'Lista de '+o.name)]);
+    b.addEventListener('click',()=>{closeMenus();if(!cur)viewOther(o.id);});
+    menu.appendChild(b);
+  });
+  menu.appendChild(mkEl('hr'));
+  const g=mkEl('button',{},[t$(others.length?'Gerenciar listas...':'Adicionar lista...')]);
+  g.addEventListener('click',()=>{closeMenus();manage();});
+  menu.appendChild(g);
+  document.body.appendChild(menu);
+}
+async function addOther(){
+  if(!fsSupported)return;
+  let h;
+  try{[h]=await window.showOpenFilePicker({types:JSON_TYPES,multiple:false});}
+  catch(e){if(e.name!=='AbortError')alert('Não foi possível abrir o arquivo: '+e.message);return;}
+  try{if(fileHandle&&await h.isSameEntry(fileHandle)){alert('Este é o seu próprio arquivo de salvamento.');return;}}catch(e){}
+  let p;
+  try{p=JSON.parse(await (await h.getFile()).text());}catch(e){alert('Não foi possível ler o arquivo: '+e.message);return;}
+  if(!p||!Array.isArray(p.sections)){alert('Este arquivo não é uma lista de tarefas.');return;}
+  const nm=((prompt('De quem é esta lista? (o nome aparece no botão)','')||'').trim()).slice(0,40);
+  if(!nm)return;
+  others.push({id:uid(),name:nm,handle:h});
+  await saveOthers();updateOthersBtn();renderPanel();
+  flashMessage('Lista de '+nm+' adicionada');
+}
+async function removeOther(id){
+  const o=others.find(x=>x.id===id);if(!o)return;
+  if(!confirm('Remover a lista de '+o.name+' daqui? O arquivo dela não é apagado.'))return;
+  others=others.filter(x=>x.id!==id);
+  if(viewing&&viewing.id===id)stopViewing();
+  await saveOthers();updateOthersBtn();renderPanel();
+}
+async function viewOther(id){
+  const o=others.find(x=>x.id===id);if(!o)return;
+  viewing={id:o.id,name:o.name,data:null,fileTime:0,at:0,error:'',needPerm:false};
+  openRoSubs.clear();
+  renderView();
+  await refreshViewing(true);
+  if(viewing&&viewing.id===id&&!animOff()){const v=document.getElementById('otherView');if(v)v.classList.add('fx-in');}
+}
+async function refreshViewing(byUser){
+  if(!viewing)return;
+  const id=viewing.id;
+  const o=others.find(x=>x.id===id);if(!o){stopViewing();return;}
+  try{
+    let perm=await o.handle.queryPermission({mode:'read'});
+    if(perm!=='granted'&&byUser){try{perm=await o.handle.requestPermission({mode:'read'});}catch(e){}}
+    if(!viewing||viewing.id!==id)return;
+    if(perm!=='granted'){viewing.needPerm=true;renderView();return;}
+    viewing.needPerm=false;
+    const f=await o.handle.getFile();
+    if(!byUser&&viewing.data&&f.lastModified===viewing.fileTime){viewing.at=Date.now();updateViewStamp();return;} // nada mudou
+    const p=JSON.parse(await f.text());
+    if(!p||!Array.isArray(p.sections))throw new Error('o arquivo não é uma lista de tarefas');
+    if(!viewing||viewing.id!==id)return;
+    viewing.data=p;viewing.fileTime=f.lastModified;viewing.at=Date.now();viewing.error='';
+  }catch(e){
+    if(!viewing||viewing.id!==id)return;
+    viewing.error=(e&&e.message)||'não foi possível ler o arquivo';
+  }
+  renderView();
+}
+function stopViewing(){
+  viewing=null;openRoSubs.clear();
+  const v=document.getElementById('otherView');if(v)v.classList.remove('fx-in');
+  renderView();
+  if(!animOff()){const g=document.getElementById('grid');if(g){g.classList.remove('fx-in');void g.offsetWidth;g.classList.add('fx-in');}}
+}
+function hhmm(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function updateViewStamp(){
+  const el=document.getElementById('obSub');
+  if(el&&viewing&&viewing.data&&!viewing.error&&!viewing.needPerm)el.textContent='Só leitura · arquivo salvo por '+viewing.name+' às '+hhmm(viewing.fileTime)+' · conferido às '+hhmm(viewing.at);
+}
+const safeColor=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#757575';
+function renderView(){
+  document.documentElement.classList.toggle('viewing-other',!!viewing);
+  updateOthersBtn();
+  const box=document.getElementById('otherView');if(!box)return;
+  box.innerHTML='';
+  if(!viewing)return;
+  // faixa do topo
+  const back=mkEl('button',{class:'setting-btn'},[t$('Voltar para a minha lista')]);
+  back.addEventListener('click',stopViewing);
+  const sub=mkEl('span',{class:'ob-sub',id:'obSub'});
+  const bar=mkEl('div',{class:'other-banner'},[mkEl('span',{class:'ob-title'},[t$('Lista de '+viewing.name)]),mkEl('span',{class:'ob-badge'},[t$('SÓ LEITURA')]),sub]);
+  if(viewing.needPerm){
+    sub.textContent='O Chrome precisa da sua permissão para ler o arquivo de '+viewing.name+'.';
+    const ok=mkEl('button',{class:'setting-btn'},[t$('Permitir')]);ok.addEventListener('click',()=>refreshViewing(true));bar.appendChild(ok);
+  } else if(viewing.error){
+    sub.classList.add('err');sub.textContent='Não deu para ler a lista: '+viewing.error;
+    const again=mkEl('button',{class:'setting-btn'},[t$('Tentar de novo')]);again.addEventListener('click',()=>refreshViewing(true));bar.appendChild(again);
+  } else if(!viewing.data){
+    sub.textContent='Carregando...';
+  } else {
+    const upd=mkEl('button',{class:'setting-btn'},[t$('Atualizar')]);upd.addEventListener('click',()=>refreshViewing(true));bar.appendChild(upd);
+  }
+  bar.appendChild(back);
+  box.appendChild(bar);
+  if(!viewing.data)return;
+  updateViewStamp();
+  // seções da outra pessoa, sem nenhum controle de edição
+  const p=viewing.data;
+  const secs=p.sections.filter(x=>x&&x.pinned).concat(p.sections.filter(x=>x&&!x.pinned));
+  const grid=mkEl('div',{class:'grid other-grid'});
+  secs.forEach(sec=>{
+    const color=safeColor(sec.color);
+    const all=(Array.isArray(sec.tasks)?sec.tasks:[]).filter(t=>t&&!t.hidden);
+    const shown=all.filter(t=>!(cfg.focus&&t.done));
+    const sEl=mkEl('div',{class:'section'});
+    sEl.appendChild(mkEl('div',{class:'section-bar-wrap'},[mkEl('div',{class:'section-bar',style:'background:'+color})]));
+    const done=all.filter(t=>t.done).length,pct=all.length?Math.round(done/all.length*100):0;
+    const titleRow=mkEl('div',{class:'section-title-row'},[
+      mkEl('div',{class:'color-dot',style:'background:'+color+';cursor:default'}),
+      mkEl('div',{class:'section-title',style:'cursor:default'},[t$(String(sec.title||'Sem título'))])
+    ]);
+    if(cfg.showProgressDefault)titleRow.appendChild(mkEl('div',{class:'progress-counter',title:'Progresso: '+pct+'%'},[t$(done+'/'+all.length),mkEl('span',{class:'mini-bar'},[mkEl('span',{class:'mini-fill',style:'width:'+pct+'%;background:'+color})])]));
+    const header=mkEl('div',{class:'section-header'},[titleRow]);
+    if(sec.desc)header.appendChild(mkEl('div',{class:'section-desc',style:'cursor:default'},[t$(String(sec.desc))]));
+    sEl.appendChild(header);
+    const list=mkEl('div',{class:'task-list'});
+    if(!shown.length)list.appendChild(mkEl('div',{class:'empty-hint'},[t$(all.length&&cfg.focus?'Tudo concluído por aqui':'Sem tarefas')]));
+    shown.forEach(t=>list.appendChild(renderReadTask(t)));
+    sEl.appendChild(list);
+    grid.appendChild(sEl);
+  });
+  box.appendChild(grid);
+}
+function renderReadTask(t){
+  const prio=['alta','media','baixa'].includes(t.priority)?' prio-'+t.priority:'';
+  const el=mkEl('div',{class:'task'+prio});
+  const cb=mkEl('input',{type:'checkbox',class:'task-checkbox',disabled:'disabled'});cb.checked=!!t.done;
+  const txt=mkEl('div',{class:'task-text'+(t.done&&t.strike!==false?' done':'')},[t$(String(t.text||''))]);
+  const row=[cb,txt];
+  if(typeof t.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)){
+    const [y,m,dd]=t.date.split('-');
+    const label=t.date===todayKey()?'Hoje':(dd+'/'+m+(y!==String(new Date().getFullYear())?'/'+y.slice(2):''));
+    row.push(mkEl('span',{class:'date-chip'+(isTaskOverdue(t)?' overdue':'')+(t.done?' chip-done':''),style:'cursor:default',title:'Data: '+dd+'/'+m+'/'+y},[t$(label)]));
+  }
+  el.appendChild(mkEl('div',{class:'task-main-row'},row));
+  if(t.note){
+    const note=String(t.note);
+    el.appendChild(mkEl('div',{class:'task-note-preview'+(cfg.noteFull?' full':''),style:'cursor:default',title:note},[t$(cfg.noteFull?note:note.split('\n')[0])]));
+  }
+  const subs=Array.isArray(t.subtasks)?t.subtasks.filter(Boolean):[];
+  if(subs.length){
+    const key=String(t.id||t.text);
+    const open=openRoSubs.has(key);
+    const sb=mkEl('button',{class:'ro-subs-btn'},[t$((open?'▾ ':'▸ ')+subs.length+(subs.length===1?' subtarefa':' subtarefas')+' ('+subs.filter(x=>x.done).length+' feitas)')]);
+    sb.addEventListener('click',()=>{open?openRoSubs.delete(key):openRoSubs.add(key);renderView();});
+    el.appendChild(sb);
+    if(open){
+      el.appendChild(mkEl('div',{class:'subtasks'},subs.map(sx=>{
+        const c=mkEl('input',{type:'checkbox',disabled:'disabled'});c.checked=!!sx.done;
+        return mkEl('div',{class:'subtask'},[c,mkEl('div',{class:'sub-text'+(sx.done&&sx.strike!==false?' done':'')},[t$(String(sx.text||''))])]);
+      })));
+    }
+  }
+  return el;
+}
+
+// ===== Aviso de lançamento: aparece uma vez por versão =====
+function showLaunchNotice(force){
+  let seen='';try{seen=localStorage.getItem('controleTarefasSeenVersion')||'';}catch(e){}
+  if(!force&&seen===APP_VERSION)return;
+  const entry=CHANGELOG.find(c=>c.v===APP_VERSION);if(!entry)return;
+  if(document.querySelector('.launch-overlay'))return;
+  const close=()=>{
+    try{localStorage.setItem('controleTarefasSeenVersion',APP_VERSION);}catch(e){}
+    if(animOff()){ov.remove();return;}
+    ov.classList.add('closing');setTimeout(()=>ov.remove(),200);
+  };
+  const ic=mkEl('div',{class:'launch-icon'});
+  ic.innerHTML='<svg viewBox="0 0 64 64" width="56" height="56"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8af0"/><stop offset="1" stop-color="#1a4fb8"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#lg)"/><rect x="14" y="10" width="36" height="46" rx="6" fill="#fff"/><path d="M21 33l7 7 15-16" fill="none" stroke="#43a047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ok=mkEl('button',{class:'launch-btn'},[t$('Começar a usar')]);
+  ok.addEventListener('click',close);
+  const card=mkEl('div',{class:'launch-card',role:'dialog','aria-modal':'true'},[
+    mkEl('div',{class:'launch-head'},[ic,mkEl('div',{},[
+      mkEl('div',{class:'launch-kicker'},[t$('Lançamento oficial')]),
+      mkEl('div',{class:'launch-title'},[t$('Controle de Tarefas '+APP_VERSION)]),
+      mkEl('div',{class:'launch-sub'},[t$(entry.title+' · '+entry.when)])
+    ])]),
+    mkEl('div',{class:'launch-lead'},[t$('A versão '+APP_VERSION+' está oficialmente no ar. Estas são as novidades:')]),
+    mkEl('ul',{class:'launch-list'},entry.items.map(x=>mkEl('li',{},[t$(x)]))),
+    mkEl('div',{class:'launch-foot'},[mkEl('span',{},[t$('O histórico completo fica em Configurações > Aplicativo > Atualizações.')]),ok])
+  ]);
+  const ov=mkEl('div',{class:'launch-overlay'},[card]);
+  ov.addEventListener('click',e=>{if(e.target===ov)close();});
+  ov._close=close;
+  document.body.appendChild(ov);
+  ok.focus();
+}
+
 // Backup
 function trackEditForBackup(){
   if(!cfg.autoBackupEdits)return;
@@ -1518,10 +2040,13 @@ mainTitleEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 // Início
 load();loadCfg();applyTheme();applyRepeatResets();render();renderBackupWarning();
 initFileSync();
+loadOthers();
+setTimeout(()=>showLaunchNotice(false),450);
 
 // 2.0: verificação a cada minuto, mas só redesenha se algo mudou (repetição reiniciada ou virada do dia)
 let lastDay=todayKey();
 function tick(){
+  if(viewing&&!viewing.needPerm)refreshViewing(false);
   const changed=applyRepeatResets();
   const day=todayKey();
   if(changed||day!==lastDay){lastDay=day;safeRender();}
