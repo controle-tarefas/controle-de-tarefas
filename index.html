@@ -2062,10 +2062,11 @@ function othersBtnClick(ev){
     b.addEventListener('click',()=>{closeMenus();if(!cur)viewOther(o.id);});
     menu.appendChild(b);
   });
-  if(others.length){
-    const chk=mkEl('button',{},[t$('Conferir agora')]);
-    chk.title='Lê as listas compartilhadas e recebe as tarefas pendentes de entrega';
-    chk.addEventListener('click',()=>{closeMenus();pollOthers(true).then(()=>flashMessage('Listas conferidas'));});
+  // Só quando o Chrome pede autorização de novo (ao reabrir o aplicativo): a troca de tarefas fica parada até autorizar
+  if(others.some(o=>otherState[o.id]&&otherState[o.id].needPerm)){
+    const chk=mkEl('button',{class:'menu-strong'},[t$('Autorizar leitura das listas')]);
+    chk.title='O Chrome solicita autorização para ler as listas compartilhadas sempre que o aplicativo é reaberto. Até autorizar, as tarefas não são enviadas nem recebidas.';
+    chk.addEventListener('click',()=>{closeMenus();pollOthers(true).then(()=>flashMessage(others.some(o=>otherState[o.id]&&otherState[o.id].needPerm)?'Autorização não concedida':'Leitura autorizada'));});
     menu.appendChild(chk);
   }
   menu.appendChild(mkEl('hr'));
