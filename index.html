@@ -520,8 +520,8 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 .fx-evt { position:absolute; pointer-events:none; }
 .fx-flash { inset:0; background:radial-gradient(1200px 700px at 50% 20%, rgba(220,235,255,0.9), rgba(220,235,255,0.25) 60%, transparent 80%); opacity:0; }
 .fx-bolt { opacity:0; filter:drop-shadow(0 0 6px rgba(190,220,255,0.95)); }
-.fx-comet { width:110px; height:4px; margin-top:-2px; transform-origin:100% 50%; margin-left:-110px; opacity:0; background:linear-gradient(90deg,transparent,rgba(190,205,255,0.25) 40%,rgba(235,240,255,0.9)); border-radius:3px; }
-.fx-comet::after { content:''; position:absolute; right:-3px; top:-2px; width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 8px 3px rgba(200,215,255,0.9); }
+.fx-comet { width:190px; height:5px; margin-top:-2.5px; transform-origin:100% 50%; margin-left:-190px; opacity:0; background:linear-gradient(90deg,transparent,rgba(190,205,255,0.35) 35%,rgba(240,244,255,1)); border-radius:3px; box-shadow:0 0 10px 1px rgba(190,205,255,0.35); }
+.fx-comet::after { content:''; position:absolute; right:-5px; top:-3.5px; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 12px 5px rgba(205,220,255,0.95),0 0 28px 10px rgba(170,190,255,0.35); }
 .fx-creature { opacity:0; }
 .fx-creature .fly-wing { animation:wingFlap 0.32s ease-in-out infinite alternate; transform-box:view-box; }
 .fx-creature .fly-wing.fast { animation-duration:0.06s; }
@@ -2840,16 +2840,16 @@ function fxComet(){
   const dir=Math.random()<0.5?1:-1;                        // esquerda→direita ou o contrário
   const el=document.createElement('div');el.className='fx-evt fx-comet';
   const sx=dir>0?rnd(-0.05,0.5)*W:rnd(0.5,1.05)*W, sy=rnd(0.05,0.55)*H;
-  const dist=rnd(380,640),rad=ang*Math.PI/180;
+  const dist=rnd(520,820),rad=ang*Math.PI/180;
   const dx=Math.cos(rad)*dist*dir,dy=Math.abs(Math.sin(rad))*dist;
   const rot=Math.atan2(dy,dx)*180/Math.PI;
   el.style.left=sx+'px';el.style.top=sy+'px';
   box.appendChild(el);
   el.animate([
     {transform:'translate(0,0) rotate('+rot+'deg)',opacity:0},
-    {opacity:0.95,offset:0.15},{opacity:0.9,offset:0.75},
+    {opacity:1,offset:0.12},{opacity:0.95,offset:0.78},
     {transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)',opacity:0}
-  ],{duration:rnd(2200,3000),easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=()=>el.remove();
+  ],{duration:rnd(2600,3400),easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=()=>el.remove();
 }
 // Floresta: um bicho sorteado cruza a tela com calma, atrás das listas
 const CREATURES={
@@ -2898,6 +2898,8 @@ let fxPartKey='',fxPartBox=null,fxPartTimers=[],fxResizeT=null;
 const PI2=Math.PI*2;
 function fxDensity(n){const a=(window.innerWidth*window.innerHeight)/(1920*1080);return Math.max(4,Math.round(n*Math.min(1.4,Math.max(0.45,a))));}
 function fxEl(cls,html,css){const d=document.createElement('div');d.className='fxp '+cls;if(html)d.innerHTML=html;if(css)d.style.cssText=css;return d;}
+// sorteia dentro da faixa i de n: assim as peças cobrem a tela toda, sem amontoar
+function fxSpread(i,n,a,b){return a+(b-a)*(i+Math.random())/n;}
 function fxLoop(el,frames,dur,extra){
   const a=el.animate(frames,Object.assign({duration:dur,iterations:Infinity,easing:'linear'},extra||{}));
   a.currentTime=Math.random()*dur; // começa em ponto aleatório: nada aparece "em fila"
@@ -2932,8 +2934,8 @@ const PARTICLE_THEMES={
       fxLoop(el,[{opacity:0.05,transform:'scale(0.6)'},{opacity:0.9,transform:'scale(1)',offset:0.5},{opacity:0.05,transform:'scale(0.6)'}],rnd(2600,5200),{easing:'ease-in-out'});
     }
     // estrelas grandes de quatro pontas, brilhando devagar (as da 2.1)
-    for(let i=0;i<fxDensity(rich?30:20);i++){
-      const s=rnd(16,26),el=fxEl('p-bigstar','','width:'+s.toFixed(0)+'px;height:'+s.toFixed(0)+'px;left:'+rnd(0,W).toFixed(0)+'px;top:'+rnd(0,H).toFixed(0)+'px');
+    for(let i=0;i<fxDensity(rich?42:28);i++){
+      const s=rnd(16,28),el=fxEl('p-bigstar','','width:'+s.toFixed(0)+'px;height:'+s.toFixed(0)+'px;left:'+rnd(0,W).toFixed(0)+'px;top:'+rnd(0,H).toFixed(0)+'px');
       box.appendChild(el);
       fxLoop(el,[{opacity:0.15,transform:'scale(0.75)'},{opacity:0.95,transform:'scale(1.1)',offset:0.5},{opacity:0.15,transform:'scale(0.75)'}],rnd(3400,6000),{easing:'ease-in-out'});
     }
@@ -2960,26 +2962,28 @@ const PARTICLE_THEMES={
     }
   },
   forest(box,W,H,rich){
-    const n=fxDensity(rich?18:22);
+    const n=fxDensity(rich?26:28),cols=Math.max(1,Math.round(Math.sqrt(n*W/H))),rows=Math.ceil(n/cols);
     for(let i=0;i<n;i++){
-      const el=fxEl('p-firefly','','left:'+rnd(0,W).toFixed(0)+'px;top:'+rnd(0.1*H,H).toFixed(0)+'px');box.appendChild(el);
-      const pts=[0,1,2,3].map(()=>[rnd(-90,90),rnd(-80,80)]);
+      const el=fxEl('p-firefly','','left:'+fxSpread(i%cols,cols,0,W).toFixed(0)+'px;top:'+fxSpread(Math.floor(i/cols),rows,0.06*H,H).toFixed(0)+'px');box.appendChild(el);
+      const pts=[0,1,2,3].map(()=>[rnd(-60,60),rnd(-55,55)]);
       fxLoop(el,[
         {transform:'translate(0,0)',opacity:0.1},
         {transform:'translate('+pts[0][0].toFixed(0)+'px,'+pts[0][1].toFixed(0)+'px)',opacity:0.85,offset:0.25},
         {transform:'translate('+pts[1][0].toFixed(0)+'px,'+pts[1][1].toFixed(0)+'px)',opacity:0.2,offset:0.5},
         {transform:'translate('+pts[2][0].toFixed(0)+'px,'+pts[2][1].toFixed(0)+'px)',opacity:0.8,offset:0.75},
-        {transform:'translate(0,0)',opacity:0.1}],rnd(16000,26000),{easing:'ease-in-out'});
+        {transform:'translate(0,0)',opacity:0.1}],rnd(26000,40000),{easing:'ease-in-out'});
     }
-    const cols=['#f0a030','#d8642a','#8bc34a','#cddc39'];
-    for(let i=0;i<fxDensity(rich?70:48);i++){
-      const el=fxEl('p-leaf',LEAF.replace('COL',cols[i%cols.length]),'opacity:'+rnd(0.45,0.8).toFixed(2));box.appendChild(el);
+    const leafCols=['#f0a030','#d8642a','#8bc34a','#cddc39'];
+    const nl=fxDensity(rich?70:48);
+    for(let i=0;i<nl;i++){
+      const el=fxEl('p-leaf',LEAF.replace('COL',leafCols[i%leafCols.length]),'opacity:'+rnd(0.45,0.8).toFixed(2));box.appendChild(el);
       // cada folha cai num ponto da tela e é levada para um lado ou para o outro
-      const x=rnd(-60,W+60),r=rnd(0,360),dx=rnd(80,260)*(Math.random()<0.5?-1:1),sw=rnd(30,70);
+      const dx=rnd(80,260)*(i%2?-1:1),x=fxSpread(i,nl,-60,W+60)-dx*0.5,r=rnd(0,360),sw=rnd(30,70); // começa compensando o vento: cobre a tela toda
       fxLoop(el,[{transform:'translate('+x.toFixed(0)+'px,-30px) rotate('+r.toFixed(0)+'deg)'},
         {transform:'translate('+(x+dx*0.35+sw).toFixed(0)+'px,'+(H*0.33).toFixed(0)+'px) rotate('+(r+120).toFixed(0)+'deg)',offset:0.33},
         {transform:'translate('+(x+dx*0.65-sw).toFixed(0)+'px,'+(H*0.66).toFixed(0)+'px) rotate('+(r+230).toFixed(0)+'deg)',offset:0.66},
         {transform:'translate('+(x+dx).toFixed(0)+'px,'+(H+30)+'px) rotate('+(r+340).toFixed(0)+'deg)'}],rnd(20000,34000),{easing:'ease-in-out'});
+      el.getAnimations().forEach(a=>{a.currentTime=((i*0.618034)%1)*a.effect.getTiming().duration;}); // alturas espalhadas por igual
     }
 
   },
