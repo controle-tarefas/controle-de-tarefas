@@ -479,9 +479,6 @@ kbd { display:inline-block; min-width:22px; text-align:center; font-family:inher
 .ind-btn { margin-left:8px; background:var(--topbar-btn); border:1px solid var(--topbar-line); color:var(--topbar-text); border-radius:10px; padding:1px 8px; font-size:11px; cursor:pointer; }
 .ind-btn:hover { background:var(--topbar-btn-hover); }
 /* 2.0: painéis e abas das configurações */
-@keyframes panelOut { to { opacity:0; transform:translateY(-6px); } }
-.fx-panel-out { animation:panelOut 0.19s ease-in forwards; pointer-events:none; }
-:root.no-anim .fx-panel-out { animation:none !important; }
 .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:middle; background:#777; }
 .status-dot.ok { background:#4caf50; box-shadow:0 0 0 3px rgba(76,175,80,0.2); }
 .status-dot.warn { background:#fb8c00; box-shadow:0 0 0 3px rgba(251,140,0,0.2); }
@@ -688,6 +685,35 @@ const progMem={};
 function animOff(){return !!cfg&&cfg.animations==='off';}
 // Nível das animações dos temas: completa (padrão), leve ou desativada
 function fxMode(){if(!cfg||animOff()||cfg.fxLevel==='off')return 'off';return cfg.fxLevel==='leve'?'leve':'completa';}
+// Abrir e fechar com fluidez: a altura acompanha (com espaçamentos), e o que está embaixo desliza junto
+const FX_FOLD_EASE='cubic-bezier(.2,.75,.3,1)';
+function fxBox(el){const c=getComputedStyle(el);return{paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,marginTop:c.marginTop,marginBottom:c.marginBottom};}
+const FX_ZERO={height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px',opacity:0};
+function fxGrow(els,dur){
+  if(animOff())return;
+  [].concat(els).forEach(el=>{
+    if(!el||!el.isConnected)return;
+    const h=el.getBoundingClientRect().height;if(!h)return;
+    el.style.overflow='hidden';
+    const a=el.animate([FX_ZERO,Object.assign({height:h+'px',opacity:1},fxBox(el))],{duration:dur||260,easing:FX_FOLD_EASE});
+    a.onfinish=a.oncancel=()=>{el.style.overflow='';};
+  });
+}
+function fxShrink(els,done,dur){
+  els=[].concat(els).filter(el=>el&&el.isConnected&&el.getBoundingClientRect().height>0);
+  if(animOff()||!els.length){done();return;}
+  if(els.some(el=>el.dataset.fxFold))return; // já está fechando (clique duplo)
+  let left=els.length;
+  els.forEach(el=>{
+    el.dataset.fxFold='1';el.style.overflow='hidden';el.style.pointerEvents='none';
+    const a=el.animate([Object.assign({height:el.getBoundingClientRect().height+'px',opacity:1},fxBox(el)),FX_ZERO],{duration:dur||220,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'});
+    a.onfinish=()=>{
+      if(--left===0){done();els.forEach(e=>{e.getAnimations().forEach(x=>{if(x.effect&&x.effect.getKeyframes().some(k=>k.height==='0px'))x.cancel();});delete e.dataset.fxFold;e.style.overflow='';e.style.pointerEvents='';});}
+    };
+  });
+}
+// depois de um render: faz crescer o bloco que acabou de abrir
+function fxGrowAfter(sel){if(animOff())return;fxGrow([...document.querySelectorAll(sel)]);}
 function animateOut(el,fn){
   if(!el){fn();return;}
   if(el.classList.contains('fx-out'))return; // evita clique duplo
@@ -1015,6 +1041,7 @@ document.addEventListener('keydown',e=>{
 const CHANGELOG=[
   {v:'2.2',when:'dezembro de 2026',title:'Otimização e correções',kicker:'Atualização de desempenho',items:[
     'Animações otimizadas: as Completas pesam bem menos, e as Leves ficam fluidas mesmo sem aceleração gráfica; o fundo pausa sozinho com o aplicativo minimizado ou em outra aba',
+    'Aberturas e fechamentos suaves: seções, subtarefas, detalhes, comentários, tarefas ocultas e configurações deslizam ao abrir e fechar, e a lista acompanha',
     'Nova configuração "Animações dos temas": Completas (padrão), Leves ou Desativadas, para ajustar a qualidade visual ao desempenho do computador',
     'Correções: tarefas antigas ou recebidas de outra lista sem subtarefas não travam mais o aplicativo; colar texto entra sem formatação; faíscas do tema Roxo sem saltos; efeitos não ficam mais na tela ao trocar de tema',
     'Autorizações do arquivo de salvamento e das listas compartilhadas pedidas no primeiro clique, com aviso no canto da tela',
@@ -1064,12 +1091,12 @@ const SHORTCUTS=[['Ctrl + F','Ativa ou desativa o modo foco'],['Ctrl + ,','Abre 
 let shortcutsOpen=false;
 
 // Panels (2.0: abre e fecha com animação suave)
-let panelClosing=false, panelCloseTimer=null;
+let panelClosing=false;
 function syncPanelButtons(){
   document.getElementById('settingsPanelBtn')?.classList.toggle('active',activePanel==='settings');
 }
 function openPanel(name){
-  if(panelClosing){clearTimeout(panelCloseTimer);panelClosing=false;}
+  if(panelClosing){panelClosing=false;}
   const wrap=document.getElementById('panelWrap');
   if(activePanel===name){
     // fechar
@@ -1077,8 +1104,8 @@ function openPanel(name){
     const el=wrap.firstElementChild;
     if(el&&!animOff()){
       panelClosing=true;
-      el.classList.remove('fx-in');el.classList.add('fx-panel-out');
-      panelCloseTimer=setTimeout(()=>{panelClosing=false;renderPanel();},190);
+      el.classList.remove('fx-in');
+      fxShrink(el,()=>{if(!panelClosing)return;panelClosing=false;renderPanel();},240);
       return;
     }
     renderPanel();return;
@@ -1103,7 +1130,7 @@ function renderPanel(){
   const anim=!!fx.panel;fx.panel=false;
   const wrap=document.getElementById('panelWrap');wrap.innerHTML='';
   if(activePanel==='settings')renderSettingsPanel(wrap);
-  if(anim&&wrap.firstElementChild)wrap.firstElementChild.classList.add('fx-in');
+  if(anim&&wrap.firstElementChild){wrap.firstElementChild.classList.add('fx-in');fxGrow(wrap.firstElementChild,280);}
 }
 
 
@@ -1221,8 +1248,9 @@ function buildSettingsBody(tab){
     if(hint)head.appendChild(mkEl('span',{class:'shortcuts-hint'},[t$(hint)]));
     const inner=mkEl('div',{class:'collapsible-body'});
     head.addEventListener('click',()=>{
-      const open=!box.classList.contains('open');box.classList.toggle('open',open);
-      if(open&&!animOff()){inner.classList.remove('fx-in');void inner.offsetWidth;inner.classList.add('fx-in');}
+      if(box.classList.contains('open')){fxShrink(inner,()=>box.classList.remove('open'));return;}
+      box.classList.add('open');
+      if(!animOff()){inner.classList.remove('fx-in');void inner.offsetWidth;inner.classList.add('fx-in');fxGrow(inner);}
     });
     box.append(head,inner);tgt.appendChild(box);
     const prev=tgt;tgt=inner;build();tgt=prev;
@@ -1260,8 +1288,9 @@ function buildSettingsBody(tab){
       mkEl('span',{class:'what'},[t$(what)])
     ])));
     head.addEventListener('click',()=>{
-      shortcutsOpen=!shortcutsOpen;sc.classList.toggle('open',shortcutsOpen);
-      if(shortcutsOpen&&!animOff()){list.classList.remove('fx-in');void list.offsetWidth;list.classList.add('fx-in');}
+      if(shortcutsOpen){shortcutsOpen=false;fxShrink(list,()=>sc.classList.remove('open'));return;}
+      shortcutsOpen=true;sc.classList.add('open');
+      if(!animOff()){list.classList.remove('fx-in');void list.offsetWidth;list.classList.add('fx-in');fxGrow(list);}
     });
     sc.append(head,list);
     body.appendChild(sc);
@@ -1401,16 +1430,17 @@ function buildSettingsBody(tab){
       const ul=mkEl('ul',{class:'cl-list'},entry.items.map(x=>mkEl('li',{},[t$(x)])));
       ih.addEventListener('click',()=>{
         const willOpen=!item.classList.contains('open');
-        clBody.querySelectorAll('.cl-item.open').forEach(o=>o.classList.remove('open'));
+        clBody.querySelectorAll('.cl-item.open').forEach(o=>{if(o!==item||!willOpen)fxShrink(o.querySelector('.cl-list'),()=>o.classList.remove('open'));});
         changelogVersion=willOpen?entry.v:null;
-        if(willOpen){item.classList.add('open');if(!animOff()){ul.classList.remove('fx-in');void ul.offsetWidth;ul.classList.add('fx-in');}}
+        if(willOpen){item.classList.add('open');if(!animOff()){ul.classList.remove('fx-in');void ul.offsetWidth;ul.classList.add('fx-in');fxGrow(ul);}}
       });
       item.append(ih,ul);clBody.appendChild(item);
     });
     clHead.addEventListener('click',()=>{
-      changelogOpen=!changelogOpen;cl.classList.toggle('open',changelogOpen);
-      if(changelogOpen){changelogVersion=null;clBody.querySelectorAll('.cl-item.open').forEach(o=>o.classList.remove('open'));}
-      if(changelogOpen&&!animOff()){clBody.classList.remove('fx-in');void clBody.offsetWidth;clBody.classList.add('fx-in');}
+      if(changelogOpen){changelogOpen=false;fxShrink(clBody,()=>cl.classList.remove('open'));return;}
+      changelogOpen=true;cl.classList.add('open');
+      changelogVersion=null;clBody.querySelectorAll('.cl-item.open').forEach(o=>o.classList.remove('open'));
+      if(!animOff()){clBody.classList.remove('fx-in');void clBody.offsetWidth;clBody.classList.add('fx-in');fxGrow(clBody);}
     });
     cl.append(clHead,clBody);body.appendChild(cl);
     addGroup('Instalar em outro computador');
@@ -1534,7 +1564,12 @@ function renderSection(section){
   const mD=mkEl('button',{class:'smb',title:'Mover para baixo'},[t$('▼')]);if(!sameGroup(downT))mD.disabled=true;mD.addEventListener('click',e=>{e.stopPropagation();swapWith(downT);});
   const mc=mkEl('div',{class:'section-move-controls'},[mkEl('div',{class:'section-move-row'},[mL,mR]),mkEl('div',{class:'section-move-row'},[mU,mD])]);
 
-  const colBtn=svgBtn('s-ctrl collapse-btn',collapsed?'Expandir':'Recolher',collapsed?ICO.chevR:ICO.chevD,()=>{section.collapsed=!collapsed;if(collapsed)fx.expand=section.id;save();render();});
+  const secParts=()=>[...sEl.querySelectorAll(':scope > .task-list, :scope > .add-task-row, :scope > .hidden-footer, :scope > .hidden-list')];
+  const expandSection=()=>{section.collapsed=false;fx.expand=section.id;save();render();fxGrowAfter('.section[data-id="'+section.id+'"] > :is(.task-list,.add-task-row,.hidden-footer,.hidden-list)');};
+  const colBtn=svgBtn('s-ctrl collapse-btn',collapsed?'Expandir':'Recolher',collapsed?ICO.chevR:ICO.chevD,()=>{
+    if(collapsed){expandSection();return;}
+    fxShrink(secParts(),()=>{section.collapsed=true;save();render();fxGrowAfter('.section[data-id="'+section.id+'"] > .section-collapsed-hint');});
+  });
   const sortBtn=svgBtn('s-ctrl sort','Ordenar: pendentes → prioridade → concluídas',ICO.sort,()=>{
     snap('Seção ordenada: '+q(section.title));section.tasks.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(PRIO_ORDER[a.priority]??3)-(PRIO_ORDER[b.priority]??3);});fx.flip=true;save();render();
   });
@@ -1604,7 +1639,10 @@ function renderSection(section){
     const fBtn=mkEl('button',{class:'hidden-footer-btn'+(open?' open':''),title:open?'Fechar ocultas':'Ver tarefas ocultas'});
     fBtn.innerHTML='<span class="chev"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+ICO.chevR+'</svg></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+ICO.eyeClosed+'</svg>';
     fBtn.appendChild(t$(n+(n===1?' tarefa oculta':' tarefas ocultas')));
-    fBtn.addEventListener('click',()=>{section.showHidden=!open;if(!open)fx.hiddenList=section.id;save();render();});
+    fBtn.addEventListener('click',()=>{
+      if(!open){section.showHidden=true;fx.hiddenList=section.id;save();render();fxGrowAfter('.section[data-id="'+section.id+'"] > .hidden-list');return;}
+      fxShrink(sEl.querySelector(':scope > .hidden-list'),()=>{section.showHidden=false;save();render();});
+    });
     sEl.appendChild(mkEl('div',{class:'hidden-footer'},[fBtn]));
     if(open){
       const showAll=mkEl('button',{class:'hl-btn',title:'Reexibe todas as tarefas ocultas'},[t$('Mostrar todas')]);
@@ -1702,7 +1740,7 @@ function renderSection(section){
 
   if(collapsed){
     const hint=mkEl('div',{class:'section-collapsed-hint'},[t$('▸ '+section.tasks.length+' tarefa(s) · clique para expandir')]);
-    hint.addEventListener('click',()=>{section.collapsed=false;fx.expand=section.id;save();render();});
+    hint.addEventListener('click',expandSection);
     sEl.appendChild(hint);
   }
   return sEl;
@@ -1713,6 +1751,10 @@ function renderTask(task,section){
   const isNew=fx.task===task.id||(fx.tasksIn&&fx.tasksIn.has(task.id));
   const cls='task'+(task.priority?' prio-'+task.priority:'')+(isNew?' fx-in':'')+(fx.done===task.id?' fx-done':'');
   const taskEl=mkEl('div',{class:cls,draggable:'true','data-id':task.id});
+  const toggleMeta=()=>{
+    if(!task.metaOpen){task.metaOpen=true;fx.meta=task.id;save();render();fxGrowAfter('.task[data-id="'+task.id+'"] > .task-meta-row');return;}
+    fxShrink(taskEl.querySelector(':scope > .task-meta-row'),()=>{task.metaOpen=false;save();render();});
+  };
   taskEl.addEventListener('dragstart',e=>{
     if(e.target.closest&&e.target.closest('.task-note-input')){e.preventDefault();return;}
     e.dataTransfer.setData('text/plain',task.id);e.dataTransfer.effectAllowed='move';
@@ -1763,11 +1805,15 @@ function renderTask(task,section){
     const [y,m,dd]=task.date.split('-');
     const label=task.date===todayKey()?'Hoje':(dd+'/'+m+(y!==String(new Date().getFullYear())?'/'+y.slice(2):''));
     dateChip=mkEl('span',{class:'date-chip'+(overdue?' overdue':'')+(task.done?' chip-done':''),title:'Data: '+dd+'/'+m+'/'+y},[t$(label)]);
-    dateChip.addEventListener('click',e=>{e.stopPropagation();task.metaOpen=!task.metaOpen;if(task.metaOpen)fx.meta=task.id;save();render();});
+    dateChip.addEventListener('click',e=>{e.stopPropagation();toggleMeta();});
   }
 
   const expandBtn=mkEl('button',{class:'task-btn expand-btn'+(task.open?' active':''),title:'Subtarefas'},[t$(task.open?'−':'+')]);
-  expandBtn.addEventListener('click',()=>{task.open=!task.open;if(task.open)fx.sub=task.id;save();render();});
+  expandBtn.addEventListener('click',()=>{
+    const sel='.task[data-id="'+task.id+'"] > .subtasks';
+    if(!task.open){task.open=true;fx.sub=task.id;save();render();fxGrowAfter(sel);return;}
+    fxShrink(taskEl.querySelector(':scope > .subtasks'),()=>{task.open=false;save();render();});
+  });
   // 2.1: de onde a tarefa veio (outra lista) e se ainda está a caminho
   const ol=originLabel(task);
   const originTag=ol?mkEl('span',{class:'origin-tag',title:ol.title},[t$(ol.text)]):null;
@@ -1777,11 +1823,11 @@ function renderTask(task,section){
   // Comentário: abre pelo "..." ou clicando na prévia
   const openNote=()=>{
     task.noteOpen=true;fx.note=task.id;save();render();
-    const id=task.id;
+    const id=task.id;fxGrowAfter('.task[data-id="'+id+'"] .task-note-wrap');
     requestAnimationFrame(()=>{const ta=document.querySelector('.task[data-id="'+id+'"] .task-note-input');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}});
   };
   const metaBtn=mkEl('button',{class:'task-btn meta-btn'+(task.metaOpen?' active':''),title:'Detalhes'},[t$('⋯')]);
-  metaBtn.addEventListener('click',()=>{task.metaOpen=!task.metaOpen;if(task.metaOpen)fx.meta=task.id;save();render();});
+  metaBtn.addEventListener('click',()=>toggleMeta());
   const hideBtn=mkEl('button',{class:'task-del-btn',title:task.hidden?'Mostrar':'Ocultar'});
   hideBtn.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${task.hidden?ICO.eyeOpen:ICO.eyeClosed}</svg>`;
   hideBtn.addEventListener('click',()=>{
@@ -1811,13 +1857,16 @@ function renderTask(task,section){
       if(mode==='delete'){
         const had=!!task.note||attList(task,'noteImgs').length>0;
         if(had){snap('Comentário excluído: '+q(task.text));task.note='';delete task.noteImgs;}
-        task.noteOpen=false;taskEl.draggable=true;save();render();
+        task.noteOpen=false;taskEl.draggable=true;save();
+        fxShrink(noteWrap,()=>render(),180);
         if(had)flashUndo('Comentário excluído');
         return;
       }
       if(mode==='save'&&v!==(task.note||'')){snap((task.note?'Comentário editado: ':'Comentário adicionado: ')+q(task.text));task.note=v;}
       task.noteOpen=false;taskEl.draggable=true;
-      save();render();
+      save();
+      const id=task.id;
+      fxShrink(noteWrap,()=>{render();fxGrowAfter('.task[data-id="'+id+'"] > :is(.task-note-preview,.note-atts)');},180);
     };
     const grow=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';};
     ta.addEventListener('input',grow);
